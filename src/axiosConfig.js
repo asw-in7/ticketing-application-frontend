@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const instance = axios.create({
-  baseURL: 'http://localhost:5000/api', // or the URL where your backend is running
+  baseURL: 'http://localhost:8080/api',
+  withCredentials: true, // or the URL where your backend is running
 });
 
 export default instance;

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import axios from '../axiosConfig'; // ⬅️ use our configured axios instance
 
 const Login = () => {
-  const [credentials, setCredentials] = useState({ email: '', password: '' });
+  const [credentials, setCredentials] = useState({ username: '', password: '' });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -23,12 +23,12 @@ const Login = () => {
       >
         <h2 className="text-3xl font-semibold text-blue-600 mb-6 text-center">KTU Ticket Login</h2>
 
-        <label className="block mb-2 text-gray-700 text-lg">Email</label>
+        <label className="block mb-2 text-gray-700 text-lg">Username</label>
         <input
           type="email"
-          placeholder="Enter your email"
-          value={credentials.email}
-          onChange={(e) => setCredentials({ ...credentials, email: e.target.value })}
+          placeholder="Enter your username"
+          value={credentials.username}
+          onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
           className="mb-4 w-full border border-blue-300 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg"
           required
         />
