@@ -23,7 +23,7 @@ const TicketForm = () => {
     setErrorMsg('');
 
     try {
-      await axios.post('/tickets', ticketData);
+      await axios.post('/ticket/add', ticketData);
       setSuccessMsg('✅ Ticket created successfully!');
       setTicketData({
         issueCode: '',

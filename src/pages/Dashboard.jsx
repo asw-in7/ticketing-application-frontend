@@ -8,7 +8,7 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchTickets = async () => {
       try {
-        const response = await axios.get('/api/tickets');
+        const response = await axios.get('/ticket/list');
         setTickets(response.data);
       } catch (error) {
         console.error('Failed to fetch tickets:', error);
