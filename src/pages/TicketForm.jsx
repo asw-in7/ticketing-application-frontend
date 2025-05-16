@@ -6,6 +6,7 @@ const TicketForm = () => {
     issueCode: '',
     description: '',
     priority: 'Medium',
+    status: 'Open',
     assignedTo: '',
   });
 
@@ -29,6 +30,7 @@ const TicketForm = () => {
         issueCode: '',
         description: '',
         priority: 'Medium',
+        status: 'Open',
         assignedTo: '',
       });
     } catch (error) {
@@ -89,7 +91,22 @@ const TicketForm = () => {
           </select>
         </div>
 
-        {/* Assigned To */}
+        { /* Status */ }
+        <div>
+          <label className="block text-sm font-medium text-gray-800 mb-1">Status</label>
+          <select
+            name="status"
+            value={ticketData.status}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="Open">Open</option>
+            <option value="Assigned">Assigned</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+
         <div>
           <label className="block text-sm font-medium text-gray-800 mb-1">Assign To</label>
           <input
