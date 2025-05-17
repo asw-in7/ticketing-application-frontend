@@ -29,12 +29,12 @@ const App = () => {
             <main className="flex-1 p-6 bg-gray-50 min-h-screen">
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/create-ticket" element={<TicketForm />} />
+                <Route path="/ticket-form" element={<TicketForm />} />
                 <Route path="/" element={<Navigate to="/dashboard" />} />
                 <Route path="/feature-type/view" element={<FeatureType />} />
                 <Route path="/feature/view" element={<Feature />} />
                 <Route path="/role/view" element={<RolePage />} />
-
+                
                 <Route path="/roles/edit/:roleId" element={<EditRolePage />} />
               </Routes>
             </main>

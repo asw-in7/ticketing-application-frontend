@@ -13,7 +13,7 @@ const Sidebar = () => {
         <NavLink to="/dashboard" className={linkClasses}>
           🧾 Ticket Dashboard
         </NavLink>
-        <NavLink to="/create-ticket" className={linkClasses}>
+        <NavLink to="/ticket-form" className={linkClasses}>
           ➕ Create Ticket
         </NavLink>
         <NavLink to="/manage-users" className={linkClasses}>

@@ -14,6 +14,8 @@ const AddRoleModal = ({ isOpen, onClose, onSubmit }) => {
     const [selectedFeatureTypes, setSelectedFeatureTypes] = useState([]);
     const [featuresByType, setFeaturesByType] = useState({});
     const [selectedFeatures, setSelectedFeatures] = useState([]);
+    const [allowAllTickets, setAllowAllTickets] = useState(false);
+
 
     useEffect(() => {
         const fetchFeatureTypes = async () => {
@@ -61,7 +63,7 @@ const AddRoleModal = ({ isOpen, onClose, onSubmit }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        const roleData = { roleName, featureIds: selectedFeatures };
+        const roleData = { roleName, featureIds: selectedFeatures,allowAllTickets };
         onSubmit(roleData);
         setRoleName("");
         setSelectedFeatureTypes([]);
@@ -148,6 +150,19 @@ const AddRoleModal = ({ isOpen, onClose, onSubmit }) => {
                         <p>No features selected yet. Choose feature types to see features.</p>
                     )}
                 </div>
+                <div className="mb-4">
+                    <label className="flex items-center space-x-2">
+                        <input
+                        type="checkbox"
+                        checked={allowAllTickets}
+                        defaultChecked={false}
+                        onChange={(e) => setAllowAllTickets(e.target.checked)}
+                        className="form-checkbox h-5 w-5 text-blue-600"
+                        />
+                        <span className="text-gray-700">Allow Access to All Tickets</span>
+                    </label>
+                </div>
+
 
                 <div className="flex justify-end">
                     <button
