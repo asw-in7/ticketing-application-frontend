@@ -10,6 +10,7 @@ import FeatureType from './components/Security/FeatureType';
 import Feature from './components/Security/Feature';
 import RolePage from './components/Security/RolePage';
 import EditRolePage from './components/Security/EditRole';
+import ManageUsers from './components/ManageUsers'; // ✅ added
 
 const App = () => {
   const isLoggedIn = !!localStorage.getItem('token');
@@ -30,11 +31,13 @@ const App = () => {
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/ticket-form" element={<TicketForm />} />
+                <Route path="/create-ticket" element={<TicketForm />} />
+                <Route path="/manage-users" element={<ManageUsers />} /> {/* ✅ added */}
                 <Route path="/" element={<Navigate to="/dashboard" />} />
                 <Route path="/feature-type/view" element={<FeatureType />} />
                 <Route path="/feature/view" element={<Feature />} />
                 <Route path="/role/view" element={<RolePage />} />
-                
+
                 <Route path="/roles/edit/:roleId" element={<EditRolePage />} />
               </Routes>
             </main>

@@ -29,7 +29,7 @@ const Login = () => {
           placeholder="Enter your username"
           value={credentials.username}
           onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
-          className="mb-4 w-full border border-blue-300 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg"
+          className="mb-4 w-full border border-blue-300 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg bg-white text-gray-900"
           required
         />
 
@@ -39,7 +39,7 @@ const Login = () => {
           placeholder="Enter your password"
           value={credentials.password}
           onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
-          className="mb-6 w-full border border-blue-300 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg"
+          className="mb-6 w-full border border-blue-300 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg bg-white text-gray-900"
           required
         />
 

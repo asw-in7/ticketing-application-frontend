@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 const TicketCard = ({ ticket, onStatusUpdate, onClick }) => {
-  const [status, setStatus] = useState(ticket.status);
+  const [status, setStatus] = useState(ticket.status || 'Open');
 
   const handleStatusChange = (e) => {
     const newStatus = e.target.value;
@@ -9,41 +9,52 @@ const TicketCard = ({ ticket, onStatusUpdate, onClick }) => {
     onStatusUpdate(ticket.issueCode, newStatus);
   };
 
+  const priorityStyles = {
+    Critical: 'text-red-700 bg-red-200',
+    High: 'text-orange-700 bg-orange-200',
+    Medium: 'text-yellow-700 bg-yellow-200',
+    Low: 'text-green-700 bg-green-200',
+  };
+
   return (
     <div
       onClick={onClick}
       className="bg-white shadow-md rounded p-4 border border-gray-200 cursor-pointer hover:shadow-lg transition-shadow"
     >
-      <h3 className="text-lg font-bold text-blue-600 mb-2">{ticket.issueCode}</h3>
-      <p className="text-sm text-gray-600 mb-1">📅 {new Date(ticket.createdAt).toLocaleDateString()}</p>
+      <h3 className="text-lg font-bold text-blue-600 mb-2">🎫 {ticket.issueCode}</h3>
+
+      <p className="text-sm text-gray-600 mb-1">
+        📅 Created: {new Date(ticket.createdAt || Date.now()).toLocaleDateString()}
+      </p>
+
+      <p className="text-gray-800 font-medium mb-1">📝 Description:</p>
       <p className="text-gray-700 mb-2">{ticket.description}</p>
 
-      {/* Stop click propagation for dropdown to prevent triggering onClick */}
+      <p className="text-gray-800 font-medium mb-1">👤 Assigned To:</p>
+      <p className="text-gray-700 mb-2">{ticket.assignedTo || 'Unassigned'}</p>
+
+      <p className="text-gray-800 font-medium mb-1">📌 Priority:</p>
+      <span
+        className={`inline-block text-sm px-3 py-1 rounded-full bg-opacity-20 mb-2 ${
+          priorityStyles[ticket.priority] || 'text-gray-700 bg-gray-200'
+        }`}
+      >
+        {ticket.priority || 'Low'}
+      </span>
+
+      <p className="text-gray-800 font-medium mb-1">🔄 Status:</p>
       <select
         value={status}
         onChange={handleStatusChange}
-        onClick={(e) => e.stopPropagation()}
-        className="mb-2 w-full px-3 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+        onClick={(e) => e.stopPropagation()} // Prevent onClick from bubbling
+        className="w-full px-3 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 autofill:bg-white autofill:text-gray-900"
+
       >
         <option value="Open">Open</option>
         <option value="Assigned">Assigned</option>
         <option value="Resolved">Resolved</option>
         <option value="Closed">Closed</option>
       </select>
-
-      <span
-        className={`text-sm px-2 py-1 rounded-full bg-opacity-20 ${
-          ticket.priority === 'Critical'
-            ? 'text-red-800 bg-red-300'
-            : ticket.priority === 'High'
-            ? 'text-orange-700 bg-orange-300'
-            : ticket.priority === 'Medium'
-            ? 'text-yellow-700 bg-yellow-300'
-            : 'text-green-700 bg-green-300'
-        }`}
-      >
-        {ticket.priority} Priority
-      </span>
     </div>
   );
 };
