@@ -10,7 +10,8 @@ const ManageUsers = () => {
   const [formData, setFormData] = useState({
     username: '',
     email: '',
-    password: ''
+    password: '',
+    confirmPassword: ''
   });
 
   const fetchUsers = async () => {
@@ -68,16 +69,17 @@ const ManageUsers = () => {
         username: user.fname || '',
         email: user.email || '',
         password: '',
+        confirmPassword: ''
       });
     } else {
-      setFormData({ fname: '', email: '', password: '' });
+      setFormData({ fname: '', email: '', password: '',confirmPassword: '' });
     }
   };
 
   const closeModal = () => {
     setModalType(null);
     setSelectedUser(null);
-    setFormData({ username: '', email: '', password: '' });
+    setFormData({ username: '', email: '', password: '',confirmPassword: '' });
   };
 
   return (
@@ -121,21 +123,74 @@ const ManageUsers = () => {
             {modalType === 'add' && (
               <>
                 <h3 className="text-xl font-semibold mb-4">➕ Add User</h3>
-                <form onSubmit={handleAddUser} className="space-y-4">
-                  <input className="w-full border p-2 rounded" placeholder="Name" value={formData.fname} onChange={e => setFormData({ ...formData, fname: e.target.value })} required />
-                  <input className="w-full border p-2 rounded" placeholder="Email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} required />
-                  <input className="w-full border p-2 rounded" placeholder="Password" type="password" value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} required />
-                  <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">Create</button>
+                <form onSubmit={handleAddUser} className="space-y-4 bg-white p-4 rounded shadow">
+                  <div>
+                    <label className="block mb-1 font-medium">Name</label>
+                    <input
+                      className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="Enter name"
+                      value={formData.fname}
+                      onChange={e => setFormData({ ...formData, fname: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block mb-1 font-medium">Email</label>
+                    <input
+                      type="email"
+                      className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="Enter email"
+                      value={formData.email}
+                      onChange={e => setFormData({ ...formData, email: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block mb-1 font-medium">Password</label>
+                    <input
+                      type="password"
+                      className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="Enter password"
+                      value={formData.password}
+                      onChange={e => setFormData({ ...formData, password: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block mb-1 font-medium">Confirm Password</label>
+                    <input
+                      type="password"
+                      className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="Confirm password"
+                      value={formData.confirmPassword || ''}
+                      onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })}
+                      required
+                    />
+                  </div>
+                  {(!formData.password || !formData.confirmPassword) && (
+                    <p className="text-red-600 text-sm">Please fill in both password fields.</p>
+                  )}
+                  {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                    <p className="text-red-600 text-sm">Passwords do not match.</p>
+                  )}
+                  <button
+                    type="submit"
+                    className="bg-blue-600 text-white px-4 py-2 rounded"
+                    disabled={formData.password !== formData.confirmPassword}
+                  >
+                    Create
+                  </button>
                 </form>
               </>
             )}
+
 
             {modalType === 'edit' && (
               <>
                 <h3 className="text-xl font-semibold mb-4">✍️ Edit User</h3>
                 <form onSubmit={handleUpdateUser} className="space-y-4">
-                  <input className="w-full border p-2 rounded" value={formData.fname} onChange={e => setFormData({ ...formData, username: e.target.value })} required />
-                  <input className="w-full border p-2 rounded" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} required />
+                  <input className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500" value={formData.username} onChange={e => setFormData({ ...formData, username: e.target.value })} required />
+                  <input className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} required />
                   <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">Save</button>
                 </form>
               </>
