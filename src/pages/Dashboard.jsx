@@ -169,7 +169,7 @@ const Dashboard = () => {
                 <option value="Resolved">Resolved</option>
                 <option value="Cancelled">Cancelled</option>
                 <option value="Sent Back">Sent Back</option>
-                <option value="On Hold">On Hold</option>
+                <option value="On Hold">On Hold</option> 
               </select>
             </div>
 

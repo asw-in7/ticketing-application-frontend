@@ -45,15 +45,17 @@ const TicketCard = ({ ticket, onStatusUpdate, onClick }) => {
       <p className="text-gray-800 font-medium mb-1">🔄 Status:</p>
       <select
         value={status}
-        onChange={handleStatusChange}
+         onChange={handleStatusChange}
         onClick={(e) => e.stopPropagation()} // Prevent onClick from bubbling
         className="w-full px-3 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 autofill:bg-white autofill:text-gray-900"
 
       >
-        <option value="Open">Open</option>
-        <option value="Assigned">Assigned</option>
-        <option value="Resolved">Resolved</option>
-        <option value="Closed">Closed</option>
+                <option value="Saved">Saved</option>
+                <option value="Assigned">Assigned</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Cancelled">Cancelled</option>
+                <option value="Sent Back">Sent Back</option>
+                <option value="On Hold">On Hold</option>
       </select>
     </div>
   );
