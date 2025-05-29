@@ -1,30 +1,45 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import axios from '../axiosConfig'; // Your configured Axios
+import {axiosInstance} from '../axios'; // Your configured Axios
 
 const TicketForm = () => {
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
   const issueId = queryParams.get('issueId');
 
-  const [ticketData, setTicketData] = useState({
-    issueCode: '',
-    description: '',
-    priority: 'Medium',
-    status: 'Open',
-    assignedTo: '',
-  });
+const [ticketData, setTicketData] = useState({
+  issueCode: '',
+  // issueDescription: '',
+  assignedTo: ''  , // this will store the selected user's ID
+  priority: 'Medium',
+  // createdMonthYear: '',
+});
 
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isEditMode, setIsEditMode] = useState(false);
+const [users, setUsers] = useState([]);
+useEffect(() => {
+  const fetchUsers = async () => {
+    try {
+      const response = await axiosInstance.get('/users/list');
+      setUsers(response.data);
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    }
+  };
+
+  fetchUsers();
+}, []);
+
+
 
 
   useEffect(() => {
     const fetchTicket = async () => {
       if (issueId) {
         try {
-          const response = await axios.get(`/ticket/get?issueId=${issueId}`);
+          const response = await axiosInstance.get(`/ticket/get?issueId=${issueId}`);
           if (response.data) {
             setTicketData(response.data);
             setIsEditMode(true);
@@ -70,10 +85,9 @@ const TicketForm = () => {
     }));
   }, []);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setTicketData({ ...ticketData, [name]: value });
-  };
+ const handleChange = (e) => {
+  setTicketData({ ...ticketData, [e.target.name]: e.target.value });
+};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -82,10 +96,10 @@ const TicketForm = () => {
 
     try {
       if (isEditMode) {
-        await axios.post('/ticket/update', ticketData); // Assuming ticketData includes issueCode
+        await axiosInstance.post('/ticket/update', ticketData); // Assuming ticketData includes issueCode
         setSuccessMsg('✅ Ticket updated successfully!');
       } else {
-        await axios.post('/ticket/add', ticketData);
+        await axiosInstance.post('/ticket/add', ticketData);
         setSuccessMsg('✅ Ticket created successfully!');
         setTicketData({
           issueCode: '',
@@ -182,25 +196,31 @@ const TicketForm = () => {
             onChange={handleChange}
             className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="Open">Open</option>
-            <option value="Assigned">Assigned</option>
-            <option value="Resolved">Resolved</option>
-            <option value="Closed">Closed</option>
+            <option value="Saved">Saved</option>
+                <option value="Assigned">Assigned</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Cancelled">Cancelled</option>
+                <option value="Sent Back">Sent Back</option>
+                <option value="On Hold">On Hold</option>
           </select>
         </div>
 
         {/* Assigned To */}
-        <div>
-          <label className="block text-sm font-medium text-gray-800 mb-1">Assign To</label>
-          <input
-            type="text"
-            name="assignedTo"
-            value={ticketData.assignedTo}
-            onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="Developer name or email"
-          />
-        </div>
+        <label className="block text-sm font-medium text-gray-700">Assign To</label>
+<select
+  name="assignedTo"
+  value={ticketData.assignedTo}
+  onChange={handleChange}
+  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+>
+  <option value="">-- Select a User --</option>
+  {users.map((user) => (
+    <option key={user.id} value={user.id}>
+      {user.name} ({user.email})
+    </option>
+  ))}
+</select>
+
 
         <button
           type="submit"
