@@ -3,6 +3,7 @@ import axios from '../axiosConfig';
 import TicketCard from '../components/TicketCard';
 import { useNavigate } from 'react-router-dom';
 import { FiCalendar, FiDownload } from 'react-icons/fi';
+import { axiosInstance } from '../axios';
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -15,16 +16,16 @@ const Dashboard = () => {
   const dateInputRef = useRef(null);
 
   // Fetch from local storage on first load
-  useEffect(() => {
-    const storedTickets = JSON.parse(localStorage.getItem('tickets')) || [];
-    setTickets(storedTickets);
-    setFilteredTickets(storedTickets);
-  }, []);
+  // useEffect(() => {
+  //   const storedTickets = JSON.parse(localStorage.getItem('tickets')) || [];
+  //   setTickets(storedTickets);
+  //   setFilteredTickets(storedTickets);
+  // }, []);
 
   // Fetch from API
   const fetchTickets = async () => {
     try {
-      const response = await axios.get('/ticket/list');
+      const response = await axiosInstance.get('/ticket/list');
       setTickets(response.data);
     } catch (error) {
       console.error('Failed to fetch tickets:', error);
