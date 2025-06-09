@@ -1,260 +1,260 @@
-import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import {axiosInstance} from '../axios'; // Your configured Axios
+  import React, { useState, useEffect } from 'react';
+  import { useLocation } from 'react-router-dom';
+  import {axiosInstance} from '../axios'; // Your configured Axios
 
-const TicketForm = () => {
-  const location = useLocation();
-  const queryParams = new URLSearchParams(location.search);
-  const issueId = queryParams.get('issueId');
+  const TicketForm = () => {
+    const location = useLocation();
+    const queryParams = new URLSearchParams(location.search);
+    const issueId = queryParams.get('issueId');
 
-const [ticketData, setTicketData] = useState({
-  issueCode: '',
-  // issueDescription: '',
-  assignedTo: ''  , // this will store the selected user's ID
-  priority: 'Medium',
-  // createdMonthYear: '',
-});
+  const [ticketData, setTicketData] = useState({
+    issueCode: '',
+    // issueDescription: '',
+    assignedTo: ''  , // this will store the selected user's ID
+    priority: 'Medium',
+    // createdMonthYear: '',
+  });
 
-  const [successMsg, setSuccessMsg] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
-  const [isEditMode, setIsEditMode] = useState(false);
-const [users, setUsers] = useState([]);
-useEffect(() => {
-  const fetchUsers = async () => {
-    try {
-      const response = await axiosInstance.get('/users/list');
-      setUsers(response.data);
-    } catch (error) {
-      console.error('Error fetching users:', error);
-    }
-  };
-
-  fetchUsers();
-}, []);
-
-
-
-
+    const [successMsg, setSuccessMsg] = useState('');
+    const [errorMsg, setErrorMsg] = useState('');
+    const [isEditMode, setIsEditMode] = useState(false);
+  const [users, setUsers] = useState([]);
   useEffect(() => {
-    const fetchTicket = async () => {
-      if (issueId) {
-        try {
-          const response = await axiosInstance.get(`/ticket/get?issueId=${issueId}`);
-          if (response.data) {
-            setTicketData(response.data);
-            setIsEditMode(true);
-          }
-        } catch (error) {
-          console.error('Failed to fetch ticket:', error);
-          setErrorMsg('❌ Failed to load ticket data.');
-        }
+    const fetchUsers = async () => {
+      try {
+        const response = await axiosInstance.get('/users/list');
+        setUsers(response.data);
+      } catch (error) {
+        console.error('Error fetching users:', error);
       }
     };
 
-    fetchTicket();
-  }, [issueId]);
-//   useEffect(() => {
-//   const fetchTicket = async () => {
-//     if (issueId) {
-//       try {
-//         const response = await axiosInstance.get(`/ticket/get?issueId=${issueId}`);
-//         if (response.data) {
-//           const fetchedData = response.data;
-//           setTicketData({
-//             ...fetchedData,
-//             assignedTo: fetchedData.assignedTo?.id || '' // safely extract ID
-//           });
-//           setIsEditMode(true);
-//         }
-//       } catch (error) {
-//         console.error('Failed to fetch ticket:', error);
-//         setErrorMsg('❌ Failed to load ticket data.');
-//       }
-//     }
-//   };
-
-//   fetchTicket();
-// }, [issueId]);
-
-
-  // Generate and set the automatic issue code
-  useEffect(() => {
-    const generateIssueCode = () => {
-      const now = new Date();
-      const day = String(now.getDate()).padStart(2, '0');
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const dateStr = `${day}${month}`;
-
-      // Get or initialize daily counter
-      const today = now.toDateString();
-      const counters = JSON.parse(localStorage.getItem('ticketCounters')) || {};
-
-      if (!counters[today] || counters.lastDate !== today) {
-        counters[today] = 1;
-        counters.lastDate = today;
-      } else {
-        counters[today] += 1;
-      }
-
-      localStorage.setItem('ticketCounters', JSON.stringify(counters));
-
-      const counter = counters[today];
-      return `${dateStr}/${String(counter).padStart(2, '0')}-KTU`;
-    };
-
-    setTicketData(prev => ({
-      ...prev,
-      issueCode: generateIssueCode()
-    }));
+    fetchUsers();
   }, []);
 
- const handleChange = (e) => {
-  setTicketData({ ...ticketData, [e.target.name]: e.target.value });
-};
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSuccessMsg('');
-    setErrorMsg('');
 
-    try {
-      if (isEditMode) {
-        await axiosInstance.post('/ticket/update', ticketData); // Assuming ticketData includes issueCode
-        setSuccessMsg('✅ Ticket updated successfully!');
-      } else {
-        await axiosInstance.post('/ticket/add', ticketData);
-        setSuccessMsg('✅ Ticket created successfully!');
-        setTicketData({
-          issueCode: '',
-          description: '',
-          priority: 'Medium',
-          status: 'Open',
-          assignedTo: '',
-        });
-      }
-      const existingTickets = JSON.parse(localStorage.getItem('tickets')) || [];
-      const newTicket = {
-        ...ticketData,
-        id: Date.now(),
-        createdAt: new Date().toISOString(),
-        status: 'Saved' // Adding default status
+
+    useEffect(() => {
+      const fetchTicket = async () => {
+        if (issueId) {
+          try {
+            const response = await axiosInstance.get(`/ticket/get?issueId=${issueId}`);
+            if (response.data) {
+              setTicketData(response.data);
+              setIsEditMode(true);
+            }
+          } catch (error) {
+            console.error('Failed to fetch ticket:', error);
+            setErrorMsg('❌ Failed to load ticket data.');
+          }
+        }
       };
-      const updatedTickets = [newTicket, ...existingTickets];
-      localStorage.setItem('tickets', JSON.stringify(updatedTickets));
-      setSuccessMsg('✅ Ticket created successfully!');
-      setTicketData({
-        issueCode: '', // This will be regenerated by the useEffect
-        description: '',
-        priority: 'Medium',
-        assignedTo: "", 
-      });
-    } catch (error) {
-      console.error('Ticket save failed:', error);
-      setErrorMsg(`❌ Ticket ${isEditMode ? 'update' : 'creation'} failed.`);
-    }
+
+      fetchTicket();
+    }, [issueId]);
+  //   useEffect(() => {
+  //   const fetchTicket = async () => {
+  //     if (issueId) {
+  //       try {
+  //         const response = await axiosInstance.get(`/ticket/get?issueId=${issueId}`);
+  //         if (response.data) {
+  //           const fetchedData = response.data;
+  //           setTicketData({
+  //             ...fetchedData,
+  //             assignedTo: fetchedData.assignedTo?.id || '' // safely extract ID
+  //           });
+  //           setIsEditMode(true);
+  //         }
+  //       } catch (error) {
+  //         console.error('Failed to fetch ticket:', error);
+  //         setErrorMsg('❌ Failed to load ticket data.');
+  //       }
+  //     }
+  //   };
+
+  //   fetchTicket();
+  // }, [issueId]);
+
+
+    // Generate and set the automatic issue code
+    useEffect(() => {
+      const generateIssueCode = () => {
+        const now = new Date();
+        const day = String(now.getDate()).padStart(2, '0');
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const dateStr = `${day}${month}`;
+
+        // Get or initialize daily counter
+        const today = now.toDateString();
+        const counters = JSON.parse(localStorage.getItem('ticketCounters')) || {};
+
+        if (!counters[today] || counters.lastDate !== today) {
+          counters[today] = 1;
+          counters.lastDate = today;
+        } else {
+          counters[today] += 1;
+        }
+
+        localStorage.setItem('ticketCounters', JSON.stringify(counters));
+
+        const counter = counters[today];
+        return `${dateStr}/${String(counter).padStart(2, '0')}-KTU`;
+      };
+
+      setTicketData(prev => ({
+        ...prev,
+        issueCode: generateIssueCode()
+      }));
+    }, []);
+
+  const handleChange = (e) => {
+    setTicketData({ ...ticketData, [e.target.name]: e.target.value });
   };
 
-  return (
-    <div className="max-w-3xl mx-auto p-8 bg-white text-gray-900 rounded-lg shadow-lg mt-10">
-      <h2 className="text-3xl font-bold text-blue-700 mb-6 border-b pb-2">
-        {isEditMode ? '✏️ Edit Ticket' : '📝 Create a Ticket'}
-      </h2>
+    const handleSubmit = async (e) => {
+      e.preventDefault();
+      setSuccessMsg('');
+      setErrorMsg('');
 
-      {successMsg && <p className="text-green-600 font-medium mb-4">{successMsg}</p>}
-      {errorMsg && <p className="text-red-600 font-medium mb-4">{errorMsg}</p>}
+      try {
+        if (isEditMode) {
+          await axiosInstance.post('/ticket/update', ticketData); // Assuming ticketData includes issueCode
+          setSuccessMsg('✅ Ticket updated successfully!');
+        } else {
+          await axiosInstance.post('/ticket/add', ticketData);
+          setSuccessMsg('✅ Ticket created successfully!');
+          setTicketData({
+            issueCode: '',
+            description: '',
+            priority: 'Medium',
+            status: 'Open',
+            assignedTo: '',
+          });
+        }
+        const existingTickets = JSON.parse(localStorage.getItem('tickets')) || [];
+        const newTicket = {
+          ...ticketData,
+          id: Date.now(),
+          createdAt: new Date().toISOString(),
+          status: 'Saved' // Adding default status
+        };
+        const updatedTickets = [newTicket, ...existingTickets];
+        localStorage.setItem('tickets', JSON.stringify(updatedTickets));
+        setSuccessMsg('✅ Ticket created successfully!');
+        setTicketData({
+          issueCode: '', // This will be regenerated by the useEffect
+          description: '',
+          priority: 'Medium',
+          assignedTo: '', 
+        });
+      } catch (error) {
+        console.error('Ticket save failed:', error);
+        setErrorMsg(`❌ Ticket ${isEditMode ? 'update' : 'creation'} failed.`);
+      }
+    };
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Issue Code - Now read-only and auto-generated */}
-        <div>
-          <label className="block text-sm font-medium text-gray-800 mb-1">Issue Code</label>
-          <input
-            type="text"
-            name="issueCode"
-            value={ticketData.issueCode}
-            onChange={handleChange}
-            disabled={isEditMode} // prevent editing if in edit mode
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="e.g. 0425/01"
-            required
-          />
-          <p className="text-xs text-gray-500 mt-1">Automatically generated</p>
-        </div>
+    return (
+      <div className="max-w-3xl mx-auto p-8 bg-white text-gray-900 rounded-lg shadow-lg mt-10">
+        <h2 className="text-3xl font-bold text-blue-700 mb-6 border-b pb-2">
+          {isEditMode ? '✏️ Edit Ticket' : '📝 Create a Ticket'}
+        </h2>
 
-        {/* Description */}
-        <div>
-          <label className="block text-sm font-medium text-gray-800 mb-1">Description</label>
-          <textarea
-            name="description"
-            value={ticketData.description}
-            onChange={handleChange}
-            rows="4"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="Brief description of the issue"
-            required
-          />
-        </div>
+        {successMsg && <p className="text-green-600 font-medium mb-4">{successMsg}</p>}
+        {errorMsg && <p className="text-red-600 font-medium mb-4">{errorMsg}</p>}
 
-        {/* Priority */}
-        <div>
-          <label className="block text-sm font-medium text-gray-800 mb-1">Priority</label>
-          <select
-            name="priority"
-            value={ticketData.priority ?? ""}
-            onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Issue Code - Now read-only and auto-generated */}
+          <div>
+            <label className="block text-sm font-medium text-gray-800 mb-1">Issue Code</label>
+            <input
+              type="text"
+              name="issueCode"
+              value={ticketData.issueCode}
+              onChange={handleChange}
+              disabled={isEditMode} // prevent editing if in edit mode
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="e.g. 0425/01"
+              required
+            />
+            <p className="text-xs text-gray-500 mt-1">Automatically generated</p>
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-sm font-medium text-gray-800 mb-1">Description</label>
+            <textarea
+              name="description"
+              value={ticketData.description}
+              onChange={handleChange}
+              rows="4"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Brief description of the issue"
+              required
+            />
+          </div>
+
+          {/* Priority */}
+          <div>
+            <label className="block text-sm font-medium text-gray-800 mb-1">Priority</label>
+            <select
+              name="priority"
+              value={ticketData.priority ?? ""}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="Critical">🔴 Critical</option>
+              <option value="High">🟠 High</option>
+              <option value="Medium">🟡 Medium</option>
+              <option value="Low">🟢 Low</option>
+            </select>
+          </div>
+
+          {/* Status */}
+          <div>
+            <label className="block text-sm font-medium text-gray-800 mb-1">Status</label>
+            <select
+              name="status"
+              value={ticketData.status}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="Saved">Saved</option>
+                  <option value="Assigned">Assigned</option>
+                  <option value="Resolved">Resolved</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Sent Back">Sent Back</option>
+                  <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+
+          {/* Assigned To */}
+          <label className="block text-sm font-medium text-gray-700">Assign To</label>
+  <select
+    name="assignedTo"
+    value={ticketData.assignedTo ?ticketData.assignedTo.id: ""} // ✅ Fallback to empty string if null or undefined
+    onChange={(e) => setTicketData({ ...ticketData, assignedTo: e.target.value })}
+    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+  >
+    <option value="">-- Select a User --</option>
+    {users.map((user) => (
+      <option key={user.id} value={user.id}>
+        {user.fname} ({user.email})
+      </option>
+    ))}
+  </select>
+
+
+
+          <button
+            type="submit"
+            className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all duration-300"
           >
-            <option value="Critical">🔴 Critical</option>
-            <option value="High">🟠 High</option>
-            <option value="Medium">🟡 Medium</option>
-            <option value="Low">🟢 Low</option>
-          </select>
-        </div>
+            {isEditMode ? '✏️ Update Ticket' : '➕ Submit Ticket'}
+          </button>
+        </form>
+      </div>
+    );
+  };
 
-        {/* Status */}
-        <div>
-          <label className="block text-sm font-medium text-gray-800 mb-1">Status</label>
-          <select
-            name="status"
-            value={ticketData.status}
-            onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="Saved">Saved</option>
-                <option value="Assigned">Assigned</option>
-                <option value="Resolved">Resolved</option>
-                <option value="Cancelled">Cancelled</option>
-                <option value="Sent Back">Sent Back</option>
-                <option value="On Hold">On Hold</option>
-          </select>
-        </div>
-
-        {/* Assigned To */}
-        <label className="block text-sm font-medium text-gray-700">Assign To</label>
-<select
-  name="assignedTo"
-  value={ticketData.assignedTo ?? ""} // ✅ Fallback to empty string if null or undefined
-  onChange={handleChange}
-  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
->
-  <option value="">-- Select a User --</option>
-  {users.map((user) => (
-    <option key={user.id} value={user.id}>
-      {user.fname} ({user.email})
-    </option>
-  ))}
-</select>
-
-
-
-        <button
-          type="submit"
-          className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all duration-300"
-        >
-          {isEditMode ? '✏️ Update Ticket' : '➕ Submit Ticket'}
-        </button>
-      </form>
-    </div>
-  );
-};
-
-export default TicketForm;
+  export default TicketForm;

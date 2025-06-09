@@ -37,41 +37,41 @@ const Dashboard = () => {
   }, []);
 
   // Filtering, sorting, searching
-  useEffect(() => {
-    let updated = [...tickets];
+    useEffect(() => {
+      let updated = [...tickets];
 
-    if (filterDate) {
-      updated = updated.filter(ticket => {
-        const ticketDate = new Date(ticket.createdAt);
-        const filterDateObj = new Date(filterDate);
-        return (
-          ticketDate.getFullYear() === filterDateObj.getFullYear() &&
-          ticketDate.getMonth() === filterDateObj.getMonth() &&
-          ticketDate.getDate() === filterDateObj.getDate()
+      if (filterDate) {
+        updated = updated.filter(ticket => {
+          const ticketDate = new Date(ticket.createdAt);
+          const filterDateObj = new Date(filterDate);
+          return (
+            ticketDate.getFullYear() === filterDateObj.getFullYear() &&
+            ticketDate.getMonth() === filterDateObj.getMonth() &&
+            ticketDate.getDate() === filterDateObj.getDate()
+          );
+        });
+      }
+
+      if (statusFilter) {
+        updated = updated.filter(ticket => ticket.status === statusFilter);
+      }
+
+      if (searchTerm) {
+        updated = updated.filter(ticket =>
+          ticket.issueCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          ticket.description.toLowerCase().includes(searchTerm.toLowerCase())
         );
-      });
-    }
+      }
 
-    if (statusFilter) {
-      updated = updated.filter(ticket => ticket.status === statusFilter);
-    }
+      if (sortKey === 'priority') {
+        const priorityOrder = { Critical: 1, High: 2, Medium: 3, Low: 4 };
+        updated.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+      } else if (sortKey === 'date') {
+        updated.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
 
-    if (searchTerm) {
-      updated = updated.filter(ticket =>
-        ticket.issueCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        ticket.description.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
-
-    if (sortKey === 'priority') {
-      const priorityOrder = { Critical: 1, High: 2, Medium: 3, Low: 4 };
-      updated.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
-    } else if (sortKey === 'date') {
-      updated.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    }
-
-    setFilteredTickets(updated);
-  }, [tickets, filterDate, statusFilter, sortKey, searchTerm]);
+     setFilteredTickets(updated);
+    }, [tickets, filterDate, statusFilter, sortKey, searchTerm]);
 
   const handleCardClick = (id) => {
     navigate(`/ticket-form?issueId=${id}`);
