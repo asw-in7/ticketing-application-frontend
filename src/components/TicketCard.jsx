@@ -24,7 +24,7 @@ const TicketCard = ({ ticket, onStatusUpdate, onClick }) => {
       <h3 className="text-lg font-bold text-blue-600 mb-2">🎫 {ticket.issueCode}</h3>
 
       <p className="text-sm text-gray-600 mb-1">
-        📅 Created: {new Date(ticket.createdAt || Date.now()).toLocaleDateString()}
+        📅 Created: {ticket.createdAt ? new Date(ticket.createdAt).toLocaleDateString() : 'N/A'}
       </p>
 
       <p className="text-gray-800 font-medium mb-1">📝 Description:</p>
