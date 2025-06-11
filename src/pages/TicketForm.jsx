@@ -9,16 +9,20 @@
 
   const [ticketData, setTicketData] = useState({
     issueCode: '',
-    // issueDescription: '',
-    assignedTo: ''  , // this will store the selected user's ID
+    description:'',
+    assignedTo: ''  ,
+    externalOrgId:'',
     priority: 'Medium',
-    // createdMonthYear: '',
+    status:'Saved',
+
   });
 
     const [successMsg, setSuccessMsg] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
     const [isEditMode, setIsEditMode] = useState(false);
   const [users, setUsers] = useState([]);
+  const [externalOrganizations, setExternalOrganizations] = useState([]);
+
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -28,8 +32,17 @@
         console.error('Error fetching users:', error);
       }
     };
+    const fetchExternalOrgs = async() => {
+        try{
+            const response = await axiosInstance.get('/external-orgs/list');
+            setExternalOrganizations(response.data);
+            } catch(error) {
+                console.error('Error fetching external orgs:', error);
+                }
+            };
 
     fetchUsers();
+    fetchExternalOrgs();
   }, []);
 
 
@@ -41,7 +54,7 @@
           try {
             const response = await axiosInstance.get(`/ticket/get?issueId=${issueId}`);
             if (response.data) {
-              debugger
+//               debugger
               setTicketData(response.data);
               setIsEditMode(true);
             }
@@ -80,6 +93,7 @@
 
     // Generate and set the automatic issue code
     useEffect(() => {
+
       const generateIssueCode = () => {
         const now = new Date();
         const day = String(now.getDate()).padStart(2, '0');
@@ -107,6 +121,7 @@
         ...prev,
         issueCode: generateIssueCode()
       }));
+
     }, []);
 
   const handleChange = (e) => {
@@ -120,9 +135,13 @@
 
       try {
         if (isEditMode) {
-        debugger
-        ticketData.assignedTo=ticketData.assignedTo.id;
-          await axiosInstance.post('/ticket/update', ticketData); // Assuming ticketData includes issueCode
+//         debugger
+//         ticketData.assignedTo=ticketData.assignedTo.id;
+//           await axiosInstance.post('/ticket/update', ticketData); // Assuming ticketData includes issueCode
+          await axiosInstance.post('/ticket/update',{
+              ...ticketData,
+              assignedTo: ticketData.assignedTo?.id || ticketData.assignedTo,
+              });
           setSuccessMsg('✅ Ticket updated successfully!');
         } else {
           await axiosInstance.post('/ticket/add', ticketData);
@@ -131,8 +150,9 @@
             issueCode: '',
             description: '',
             priority: 'Medium',
-            status: 'Open',
+            status: 'Saved',
             assignedTo: '',
+            externalOrgId:'',
           });
         }
         const existingTickets = JSON.parse(localStorage.getItem('tickets')) || [];
@@ -236,7 +256,8 @@
   <select
     name="assignedTo"
     value={ticketData.assignedTo ?ticketData.assignedTo.id: ""} // ✅ Fallback to empty string if null or undefined
-    onChange={(e) => setTicketData({ ...ticketData, assignedTo: e.target.value })}
+//     onChange={(e) => setTicketData({ ...ticketData, assignedTo: e.target.value })}
+    onChange = {handleChange}
     className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
   >
     <option value="">-- Select a User --</option>
@@ -247,7 +268,24 @@
     ))}
   </select>
 
+    {/* External Organization Dropdown */}
+    <div>
+        <label className="block text-sm font-medium mb-1">External Organization</label>
+        <select
+        name="externalOrgId"
+        value = {ticketData.externalOrgId}
+        onChange = {handleChange}
+        className="w-full px-4 py-2 border border-gray-300 rounded -1g"
+        >
 
+        <option value="">-- Select External Organization --</option>
+        {externalOrganizations.map(org =>(
+            <option key={org.id} value={org.id}>
+                {org.extName} ({org.extMail})
+                </option>
+            ))}
+        </select>
+        </div>
 
           <button
             type="submit"

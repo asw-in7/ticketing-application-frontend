@@ -6,7 +6,7 @@ const ManageExternalOrganization = () => {
   const [orgs, setOrgs] = useState([]);
   const [selectedOrg, setSelectedOrg] = useState(null);
   const [modalType, setModalType] = useState(null); // 'add' | 'edit' | 'view'
-  const [formData, setFormData] = useState({ extName: '', extMail: '' });
+  const [formData, setFormData] = useState({id:'' ,extName: '', extMail: '' });
 
   const fetchOrgs = async () => {
     try {
@@ -35,7 +35,7 @@ const ManageExternalOrganization = () => {
   const handleUpdateOrg = async (e) => {
     e.preventDefault();
     try {
-      await axiosInstance.post(`/external-orgs/update`, formData);
+        await axiosInstance.post(`/external-orgs/update`, formData);
       fetchOrgs();
       closeModal();
     } catch (err) {
@@ -56,9 +56,9 @@ const ManageExternalOrganization = () => {
     setModalType(type);
     setSelectedOrg(org);
     if (org) {
-      setFormData({ extName: org.extName || '', extMail: org.extMail || '' });
+      setFormData({ id: org.id, extName: org.extName || '', extMail: org.extMail || '' });
     } else {
-      setFormData({ extName: '', extMail: '' });
+      setFormData({id: '', extName: '', extMail: '' });
     }
   };
 

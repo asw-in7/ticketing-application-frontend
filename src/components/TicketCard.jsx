@@ -33,6 +33,10 @@ const TicketCard = ({ ticket, onStatusUpdate, onClick }) => {
       <p className="text-gray-800 font-medium mb-1">👤 Assigned To:</p>
       <p className="text-gray-700 mb-2">{ticket.assignedTo?.fname || 'Unassigned'}</p>
 
+      <p className="text-gray-800 font-medium mb-1">🏢 External Organization:</p>
+      <p className="text-gray-700 mb-2">{ticket.externalOrganization?.extName || 'N/A'}</p>
+
+
       <p className="text-gray-800 font-medium mb-1">📌 Priority:</p>
       <span
         className={`inline-block text-sm px-3 py-1 rounded-full bg-opacity-20 mb-2 ${

@@ -8,6 +8,7 @@ const ManageUsers = () => {
   const [modalType, setModalType] = useState(null); // 'add' | 'edit' | 'view'
 
   const [formData, setFormData] = useState({
+      id:'',
     username: '',
     email: '',
     password: '',
@@ -41,7 +42,8 @@ const ManageUsers = () => {
   const handleUpdateUser = async (e) => {
     e.preventDefault();
     try {
-      await axiosInstance.put(`/users/${selectedUser.id}`, {
+      await axiosInstance.post('/users/update', {
+          id: user.id,
         username: formData.fname,
         email: formData.email,
       });
@@ -66,13 +68,14 @@ const ManageUsers = () => {
     setSelectedUser(user);
     if (user) {
       setFormData({
+          id: user.id,
         username: user.fname || '',
         email: user.email || '',
         password: '',
         confirmPassword: ''
       });
     } else {
-      setFormData({ fname: '', email: '', password: '',confirmPassword: '' });
+      setFormData({ id:'' ,fname: '', email: '', password: '',confirmPassword: '' });
     }
   };
 
