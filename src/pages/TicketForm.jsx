@@ -41,6 +41,7 @@
           try {
             const response = await axiosInstance.get(`/ticket/get?issueId=${issueId}`);
             if (response.data) {
+              debugger
               setTicketData(response.data);
               setIsEditMode(true);
             }
@@ -119,6 +120,8 @@
 
       try {
         if (isEditMode) {
+        debugger
+        ticketData.assignedTo=ticketData.assignedTo.id;
           await axiosInstance.post('/ticket/update', ticketData); // Assuming ticketData includes issueCode
           setSuccessMsg('✅ Ticket updated successfully!');
         } else {
@@ -136,7 +139,7 @@
         const newTicket = {
           ...ticketData,
           id: Date.now(),
-          createdAt: new Date().toISOString(),
+          // createdAt: new Date().toISOString(),
           status: 'Saved' // Adding default status
         };
         const updatedTickets = [newTicket, ...existingTickets];
