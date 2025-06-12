@@ -43,7 +43,7 @@ const ManageUsers = () => {
     e.preventDefault();
     try {
       await axiosInstance.post('/users/update', {
-          id: user.id,
+          id: formData.id,
         username: formData.fname,
         email: formData.email,
       });
@@ -194,7 +194,7 @@ const ManageUsers = () => {
                 <form onSubmit={handleUpdateUser} className="space-y-4">
                   <input className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500" value={formData.username} onChange={e => setFormData({ ...formData, username: e.target.value })} required />
                   <input className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} required />
-                  <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">Save</button>
+                  <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">Update</button>
                 </form>
               </>
             )}
