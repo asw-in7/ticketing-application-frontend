@@ -137,10 +137,18 @@
 //         debugger
 //         ticketData.assignedTo=ticketData.assignedTo.id;
 //           await axiosInstance.post('/ticket/update', ticketData); // Assuming ticketData includes issueCode
-          await axiosInstance.post('/ticket/update',{
-              ...ticketData,
+            const payload = {
+              id: ticketData.id,
+              issueCode: ticketData.issueCode,
+              description: ticketData.description,
+              priority: ticketData.priority,
+              status: ticketData.status,
+              createdAt: ticketData.createdAt,
               assignedTo: ticketData.assignedTo?.id || ticketData.assignedTo,
-              });
+              externalOrgId: ticketData.externalOrgId,
+            };
+
+            await axiosInstance.post('/ticket/update', payload);
           setSuccessMsg('✅ Ticket updated successfully!');
         } else {
           await axiosInstance.post('/ticket/add', ticketData);
@@ -271,20 +279,20 @@
     {/* External Organization Dropdown */}
     <div>
         <label className="block text-sm font-medium mb-1">External Organization</label>
-        <select
-        name="externalOrgId"
-        value = {ticketData.externalOrganization}
-        onChange = {handleChange}
-        className="w-full px-4 py-2 border border-gray-300 rounded -1g"
-        >
-
-        <option value="">-- Select External Organization --</option>
-        {externalOrganizations.map((org) =>(
-            <option key={org.id} value={org.id}>
-                {org.extName} ({org.extMail})
+            <select
+              name="externalOrgId"
+              value={ticketData.externalOrganization  ?ticketData.externalOrganization.id: ''}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded -1g"
+            >
+              <option value="">-- Select External Organization --</option>
+              {externalOrganizations.map((org) => (
+                <option key={org.id} value={org.id}>
+                  {org.extName} ({org.extMail})
                 </option>
-            ))}
-        </select>
+              ))}
+            </select>
+
         </div>
 
           <button
