@@ -14,6 +14,7 @@
     externalOrgId:'',
     priority: 'Medium',
     status:'Saved',
+    remarks: [],
 
   });
 
@@ -22,6 +23,7 @@
     const [isEditMode, setIsEditMode] = useState(false);
   const [users, setUsers] = useState([]);
   const [externalOrganizations, setExternalOrganizations] = useState([]);
+   const [remarkText, setRemarkText] = useState('');
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -127,6 +129,25 @@
     setTicketData({ ...ticketData, [e.target.name]: e.target.value });
   };
 
+  const handleAddRemark = () => {
+//       debugger
+//       const userData = localStorage.getItem('user');
+//         const currentUser = JSON.parse(userData);
+      if (remarkText.trim()) {
+        const newRemark = {
+          remarkText,
+//           authorId: currentUser.id,
+//           ticketId: ticketData.id || null,
+
+        };
+        setTicketData(prev => ({
+          ...prev,
+          remarks: [...(prev.remarks || []), newRemark]
+        }));
+        setRemarkText('');
+      }
+    };
+
     const handleSubmit = async (e) => {
       e.preventDefault();
       setSuccessMsg('');
@@ -146,6 +167,7 @@
               createdAt: ticketData.createdAt,
               assignedTo: ticketData.assignedTo?.id || ticketData.assignedTo,
               externalOrgId: ticketData.externalOrgId,
+              remarks: ticketData.remarks || []
             };
 
             await axiosInstance.post('/ticket/update', payload);
@@ -160,6 +182,7 @@
             status: 'Saved',
             assignedTo: '',
             externalOrgId:'',
+            remarks: [],
           });
         }
         const existingTickets = JSON.parse(localStorage.getItem('tickets')) || [];
@@ -178,6 +201,7 @@
           priority: 'Medium',
           assignedTo: '',
           externalOrgId:'',
+          remarks: [],
         });
       } catch (error) {
         console.error('Ticket save failed:', error);
@@ -294,6 +318,43 @@
             </select>
 
         </div>
+        {/* Show Remark History in Edit Mode */}
+        {isEditMode && ticketData.remarks && ticketData.remarks.length > 0 && (
+          <div className="mt-4">
+            <label className="block text-sm font-medium text-gray-800 mb-1">Remarks History</label>
+            <ul className="list-disc list-inside text-gray-700 space-y-1 bg-gray-100 rounded p-3">
+              {ticketData.remarks.map((r, index) => (
+
+        <li key={index}>
+          <span className="font-semibold text-gray-900">{r.authorUsername}</span>: {r.remarkText}
+        </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+
+         {/* Add new remark - Only in edit mode */}
+         {isEditMode && (
+           <div>
+             <label className="block text-sm font-medium">Add Remark</label>
+             <textarea
+               value={remarkText}
+               onChange={(e) => setRemarkText(e.target.value)}
+               rows="2"
+               className="w-full px-4 py-2 border rounded"
+               placeholder="Write a new remark..."
+             />
+             <button
+               type="button"
+               onClick={handleAddRemark}
+               className="mt-2 px-4 py-1 bg-green-600 text-white rounded hover:bg-green-700"
+             >
+               ➕ Add Remark
+             </button>
+           </div>
+         )}
+
 
           <button
             type="submit"
