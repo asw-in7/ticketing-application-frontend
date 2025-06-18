@@ -123,6 +123,7 @@
         ...prev,
         issueCode: generateIssueCode()
       }));
+
     }, []);
 
   const handleChange = (e) => {

@@ -6,14 +6,50 @@ const ManageUsers = () => {
   const [users, setUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
   const [modalType, setModalType] = useState(null); // 'add' | 'edit' | 'view'
+const [roles, setRoles] = useState([]);
+const [role, setRole] = useState('');
 
-  const [formData, setFormData] = useState({
-      id:'',
-    username: '',
-    email: '',
-    password: '',
-    confirmPassword: ''
-  });
+const [showExternalOrgDropdown, setShowExternalOrgDropdown] = useState(false); // Controls visibility of the external org dropdown
+const [selectedExternalOrg, setSelectedExternalOrg] = useState(null); // Stores the selected external organization
+const [orgs, setOrgs] = useState([]); // Stores the list of external organizations
+
+useEffect(() => {
+  const fetchOrgs = async () => {
+    try {
+      const res = await axiosInstance.get('/external-orgs/list');
+      setOrgs(res.data);
+    } catch (err) {
+      console.error('Fetch error:', err);
+    }
+  };
+
+  fetchOrgs();
+}, []);
+
+const fetchRoles = async () => {
+  try {
+    const response = await axiosInstance.get('/role/list'); // or the correct endpoint
+    setRoles(response.data);
+  } catch (error) {
+    console.error('Failed to fetch roles:', error);
+  }
+};
+
+ const [formData, setFormData] = useState({
+  id: '',
+  fname: '',
+  email: '',
+  password: '',
+  confirmPassword: '',
+  roleId: '', // Initialize as an empty string
+  externalOrgId: '', // Initialize as an empty string
+});
+const handleRoleChange = (e) => {
+  const selectedRoleId = e.target.value;
+  setFormData({ ...formData, roleId: selectedRoleId, externalOrgId: '' });
+  setShowExternalOrgDropdown(selectedRoleId === '4');
+};
+
 
   const fetchUsers = async () => {
     try {
@@ -25,13 +61,20 @@ const ManageUsers = () => {
   };
 
   useEffect(() => {
-    fetchUsers();
-  }, []);
+  fetchUsers();
+  fetchRoles();
+}, []);
 
   const handleAddUser = async (e) => {
     e.preventDefault();
     try {
-      await axiosInstance.post('/users/add', formData);
+      await axiosInstance.post('/users/add', {
+  fname : formData.fname,
+  email: formData.email,
+  password: formData.password,
+  roleId: formData.roleId,
+});
+
       fetchUsers();
       closeModal();
     } catch (error) {
@@ -42,11 +85,13 @@ const ManageUsers = () => {
   const handleUpdateUser = async (e) => {
     e.preventDefault();
     try {
-      await axiosInstance.post('/users/update', {
-          id: formData.id,
-        username: formData.fname,
-        email: formData.email,
-      });
+   await axiosInstance.post('/users/update', {
+  id: formData.id,
+  username: formData.fname,
+  email: formData.email,
+  roleId: formData.roleId,
+});
+
       fetchUsers();
       closeModal();
     } catch (error) {
@@ -66,17 +111,19 @@ const ManageUsers = () => {
   const openModal = (type, user = null) => {
     setModalType(type);
     setSelectedUser(user);
-    if (user) {
-      setFormData({
-          id: user.id,
-        username: user.fname || '',
-        email: user.email || '',
-        password: '',
-        confirmPassword: ''
-      });
-    } else {
-      setFormData({ id:'' ,fname: '', email: '', password: '',confirmPassword: '' });
-    }
+   if (user) {
+  setFormData({
+    id: user.id,
+    username: user.fname || '',
+    email: user.email || '',
+    password: '',
+    confirmPassword: '',
+    roleId: user.role?.id || '', // Optional chaining if role is nested
+  });
+} else {
+  setFormData({ id: '', username: '', email: '', password: '', confirmPassword: '', roleId: '' });
+}
+
   };
 
   const closeModal = () => {
@@ -119,9 +166,10 @@ const ManageUsers = () => {
 
       {/* MODAL */}
       {modalType && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
-          <div className="bg-white rounded-lg shadow-lg w-[90%] max-w-md p-6 relative">
-            <button onClick={closeModal} className="absolute top-3 right-3 text-gray-500 hover:text-black">&times;</button>
+        <div className="fixed inset-0 bg-white bg-opacity-40 flex justify-center items-center z-50">
+          <div className="bg-white rounded-lg shadow-lg w-[90%] max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
+
+            <button onClick={closeModal} className="absolute top-3 right-3 text-white-500 hover:text-white">&times;</button>
 
             {modalType === 'add' && (
               <>
@@ -129,13 +177,15 @@ const ManageUsers = () => {
                 <form onSubmit={handleAddUser} className="space-y-4 bg-white p-4 rounded shadow">
                   <div>
                     <label className="block mb-1 font-medium">Name</label>
-                    <input
+                   <input
+                      type="text"
                       className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Enter name"
-                      value={formData.fname}
+                       placeholder="Enter Name"
+                      value={formData.fname || ''}
                       onChange={e => setFormData({ ...formData, fname: e.target.value })}
                       required
                     />
+
                   </div>
                   <div>
                     <label className="block mb-1 font-medium">Email</label>
@@ -176,6 +226,44 @@ const ManageUsers = () => {
                   {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
                     <p className="text-red-600 text-sm">Passwords do not match.</p>
                   )}
+                  <div>
+  <label className="block mb-1 font-medium">Role</label>
+  <select
+    className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+    value={formData.roleId}
+    onChange={handleRoleChange}  // <-- use the new handler here
+    required
+  >
+    <option value="">Select a role</option>
+    {roles.map((role) => (
+      <option key={role.id} value={role.id}>
+        {role.roleName}
+      </option>
+    ))}
+  </select>
+</div>
+
+{showExternalOrgDropdown && (
+  <div>
+    <label htmlFor="externalOrg" className="block mb-1 font-medium">External Organization</label>
+    <select
+      id="externalOrg"
+      className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+      value={formData.externalOrgId}
+      onChange={(e) => setFormData({ ...formData, externalOrgId: e.target.value })}
+      required
+    >
+      <option value="">Select Organization</option>
+      {orgs.map((org) => (
+        <option key={org.id} value={org.id}>
+          {org.extName}
+        </option>
+      ))}
+    </select>
+  </div>
+)}
+
+
                   <button
                     type="submit"
                     className="bg-blue-600 text-white px-4 py-2 rounded"
@@ -205,6 +293,9 @@ const ManageUsers = () => {
                 <div className="space-y-2">
                   <p><strong>Username:</strong> {selectedUser.fname}</p>
                   <p><strong>Email:</strong> {selectedUser.email}</p>
+                  <p><strong>Role:</strong> {selectedUser.role?.roleName || 'N/A'}</p>
+
+
                   {/* You can add more fields if needed */}
                 </div>
               </>

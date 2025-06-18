@@ -6,7 +6,8 @@ const ManageExternalOrganization = () => {
   const [orgs, setOrgs] = useState([]);
   const [selectedOrg, setSelectedOrg] = useState(null);
   const [modalType, setModalType] = useState(null); // 'add' | 'edit' | 'view'
-  const [formData, setFormData] = useState({id:'' ,extName: '', extMail: '' });
+  const [formData, setFormData] = useState({ id: '', extName: '', extMail: '', extRole: '' });
+
 
   const fetchOrgs = async () => {
     try {
@@ -55,11 +56,17 @@ const ManageExternalOrganization = () => {
   const openModal = (type, org = null) => {
     setModalType(type);
     setSelectedOrg(org);
-    if (org) {
-      setFormData({ id: org.id, extName: org.extName || '', extMail: org.extMail || '' });
-    } else {
-      setFormData({id: '', extName: '', extMail: '' });
-    }
+  if (org) {
+  setFormData({ 
+    id: org.id, 
+    extName: org.extName || '', 
+    extMail: org.extMail || '', 
+    extRole: org.extRole || '' 
+  });
+} else {
+  setFormData({ id: '', extName: '', extMail: '', extRole: '' });
+}
+
   };
 
   const closeModal = () => {
@@ -92,7 +99,7 @@ const ManageExternalOrganization = () => {
               <td className="p-3">{org.extMail}</td>
               <td className="p-3 flex gap-2">
                 <button onClick={() => openModal('view', org)} className="p-1 bg-green-100 text-green-600 rounded hover:bg-green-200" title="View"><FiEye /></button>
-                <button onClick={() => openModal('edit', org)} className="p-1 bg-blue-100 text-blue-600 rounded hover:bg-blue-200" title="Edit"><FiEdit2 /></button>
+                <button onClick={() => openModal('edit', org)} className="p-1 bg-blue-100 text-blue-600 rounded hover:bg-blue-200"title="Edit"><FiEdit2 /></button>
                 <button onClick={() => handleDelete(org.id)} className="p-1 bg-red-100 text-red-600 rounded hover:bg-red-200" title="Delete"><FiTrash2 /></button>
               </td>
             </tr>
@@ -139,13 +146,13 @@ const ManageExternalOrganization = () => {
                 <h3 className="text-xl font-semibold mb-4">✏️ Edit Organisation</h3>
                 <form onSubmit={handleUpdateOrg} className="space-y-4">
                   <input
-                    className="w-full p-2 rounded border border-gray-300"
+                   className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
                     value={formData.extName}
                     onChange={e => setFormData({ ...formData, extName: e.target.value })}
                     required
                   />
                   <input
-                    className="w-full p-2 rounded border border-gray-300"
+                   className="w-full p-2 rounded border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
                     type="email"
                     value={formData.extMail}
                     onChange={e => setFormData({ ...formData, extMail: e.target.value })}
@@ -156,15 +163,17 @@ const ManageExternalOrganization = () => {
               </>
             )}
 
-            {modalType === 'view' && (
-              <>
-                <h3 className="text-xl font-semibold mb-4">🏢 Organisation Details</h3>
-                <div className="space-y-2">
-                  <p><strong>Name:</strong> {selectedOrg.extName}</p>
-                  <p><strong>Email:</strong> {selectedOrg.extMail}</p>
-                </div>
-              </>
-            )}
+           {modalType === 'view' && (
+  <>
+    <h3 className="text-xl font-semibold mb-4">🏢 Organisation Details</h3>
+    <div className="space-y-2">
+      <p><strong>Name:</strong> {selectedOrg.extName}</p>
+      <p><strong>Email:</strong> {selectedOrg.extMail}</p>
+      <p><strong>Role:</strong> {selectedOrg.extRole}</p>
+    </div>
+  </>
+)}
+
           </div>
         </div>
       )}

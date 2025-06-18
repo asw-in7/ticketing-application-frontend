@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { axiosInstance } from '../axios'; // your axios config
 
 const TicketCard = ({ ticket, onStatusUpdate, onClick }) => {
   const [status, setStatus] = useState(ticket.status || 'Open');
+  const [externalOrgName, setExternalOrgName] = useState('');
 
   const handleStatusChange = (e) => {
     const newStatus = e.target.value;
@@ -15,6 +17,27 @@ const TicketCard = ({ ticket, onStatusUpdate, onClick }) => {
     Medium: 'text-yellow-700 bg-yellow-200',
     Low: 'text-green-700 bg-green-200',
   };
+
+  useEffect(() => {
+    const fetchExternalOrg = async () => {
+      try {
+        if (ticket.externalOrgId) {
+          const res = await axiosInstance.get(`/external-orgs/${ticket.externalOrgId}`);
+          setExternalOrgName(res.data.extName || 'Unknown Org');
+        } else if (ticket.externalOrganization?.extName) {
+          // fallback if object is already available
+          setExternalOrgName(ticket.externalOrganization.extName);
+        } else {
+          setExternalOrgName('Not linked');
+        }
+      } catch (error) {
+        console.error('Failed to fetch external organization:', error);
+        setExternalOrgName('Error fetching org');
+      }
+    };
+
+    fetchExternalOrg();
+  }, [ticket.externalOrgId, ticket.externalOrganization]);
 
   return (
     <div
@@ -33,7 +56,7 @@ const TicketCard = ({ ticket, onStatusUpdate, onClick }) => {
       <p className="text-gray-800 font-medium mb-1">👤 Assigned To:</p>
       <p className="text-gray-700 mb-2">{ticket.assignedTo?.fname || 'Unassigned'}</p>
 
-      <p className="text-gray-800 font-medium mb-1">🏢 External Organization:</p>
+            <p className="text-gray-800 font-medium mb-1">🏢 External Organization:</p>
       <p className="text-gray-700 mb-2">{ticket.externalOrganization?.extName || 'N/A'}</p>
 
 
@@ -49,17 +72,16 @@ const TicketCard = ({ ticket, onStatusUpdate, onClick }) => {
       <p className="text-gray-800 font-medium mb-1">🔄 Status:</p>
       <select
         value={status}
-         onChange={handleStatusChange}
-        onClick={(e) => e.stopPropagation()} // Prevent onClick from bubbling
-        className="w-full px-3 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 autofill:bg-white autofill:text-gray-900"
-
+        onChange={handleStatusChange}
+        onClick={(e) => e.stopPropagation()} // Prevent parent click
+        className="w-full px-3 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-gray-900"
       >
-                <option value="Saved">Saved</option>
-                <option value="Assigned">Assigned</option>
-                <option value="Resolved">Resolved</option>
-                <option value="Cancelled">Cancelled</option>
-                <option value="Sent Back">Sent Back</option>
-                <option value="On Hold">On Hold</option>
+        <option value="Saved">Saved</option>
+        <option value="Assigned">Assigned</option>
+        <option value="Resolved">Resolved</option>
+        <option value="Cancelled">Cancelled</option>
+        <option value="Sent Back">Sent Back</option>
+        <option value="On Hold">On Hold</option>
       </select>
     </div>
   );
