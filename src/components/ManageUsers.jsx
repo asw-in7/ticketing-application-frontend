@@ -68,11 +68,13 @@ const handleRoleChange = (e) => {
   const handleAddUser = async (e) => {
     e.preventDefault();
     try {
-      await axiosInstance.post('/users/add', {
-  fname : formData.fname,
+     await axiosInstance.post('/users/add', {
+  fname: formData.fname,
   email: formData.email,
   password: formData.password,
+  confirmPassword: formData.confirmPassword,
   roleId: formData.roleId,
+  externalOrgId: showExternalOrgDropdown ? formData.externalOrgId : null, // only send if needed
 });
 
       fetchUsers();
@@ -85,12 +87,14 @@ const handleRoleChange = (e) => {
   const handleUpdateUser = async (e) => {
     e.preventDefault();
     try {
-   await axiosInstance.post('/users/update', {
+  await axiosInstance.post('/users/update', {
   id: formData.id,
-  username: formData.fname,
+  username: formData.username,
   email: formData.email,
   roleId: formData.roleId,
+  externalOrgId: showExternalOrgDropdown ? formData.externalOrgId : null,
 });
+
 
       fetchUsers();
       closeModal();

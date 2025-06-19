@@ -121,7 +121,7 @@
 
       setTicketData(prev => ({
         ...prev,
-        issueCode: generateIssueCode()
+        issueCode: generateIssueCode(),externalOrgId: ticketData.externalOrganization?.id ||''
       }));
 
     }, []);
@@ -306,7 +306,7 @@
         <label className="block text-sm font-medium mb-1">External Organization</label>
             <select
               name="externalOrgId"
-              value={ticketData.externalOrganization  ?ticketData.externalOrganization.id: ''}
+              value={ticketData.externalOrganization?.id ||ticketData.externalOrgId || ''}
               onChange={handleChange}
               className="w-full px-4 py-2 border border-gray-300 rounded -1g"
             >
