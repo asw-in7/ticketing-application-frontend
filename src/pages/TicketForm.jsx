@@ -306,7 +306,7 @@
         <label className="block text-sm font-medium mb-1">External Organization</label>
             <select
               name="externalOrgId"
-              value={ticketData.externalOrganization?.id ||ticketData.externalOrgId || ''}
+              value={ticketData.externalOrgId || ticketData.externalOrganization?.id ||''}
               onChange={handleChange}
               className="w-full px-4 py-2 border border-gray-300 rounded -1g"
             >
