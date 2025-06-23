@@ -308,7 +308,7 @@
               name="externalOrgId"
               value={ticketData.externalOrgId || ticketData.externalOrganization?.id ||''}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded -1g"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">-- Select External Organization --</option>
               {externalOrganizations.map((org) => (
@@ -323,7 +323,7 @@
         {isEditMode && ticketData.remarks && ticketData.remarks.length > 0 && (
           <div className="mt-4">
             <label className="block text-sm font-medium text-gray-800 mb-1">Remarks History</label>
-            <ul className="list-disc list-inside text-gray-700 space-y-1 bg-gray-100 rounded p-3">
+            <ul  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
               {ticketData.remarks.map((r, index) => (
 
         <li key={index}>
@@ -343,7 +343,8 @@
                value={remarkText}
                onChange={(e) => setRemarkText(e.target.value)}
                rows="2"
-               className="w-full px-4 py-2 border rounded"
+               
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                placeholder="Write a new remark..."
              />
              <button
