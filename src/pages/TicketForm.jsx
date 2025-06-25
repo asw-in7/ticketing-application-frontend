@@ -21,6 +21,8 @@
     const [successMsg, setSuccessMsg] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
     const [isEditMode, setIsEditMode] = useState(false);
+    const isExternalUser = localStorage.getItem('isExternalUser') === 'true';
+
   const [users, setUsers] = useState([]);
   const [externalOrganizations, setExternalOrganizations] = useState([]);
    const [remarkText, setRemarkText] = useState('');
@@ -243,6 +245,7 @@
               name="description"
               value={ticketData.description}
               onChange={handleChange}
+              disabled={isExternalUser}
               rows="4"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="Brief description of the issue"
@@ -257,6 +260,7 @@
               name="priority"
               value={ticketData.priority ?? ""}
               onChange={handleChange}
+              disabled={isExternalUser}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="Critical">🔴 Critical</option>
@@ -291,6 +295,7 @@
     value={ticketData.assignedTo ?ticketData.assignedTo.id: ""} // ✅ Fallback to empty string if null or undefined
 //     onChange={(e) => setTicketData({ ...ticketData, assignedTo: e.target.value })}
     onChange = {handleChange}
+    disabled={isExternalUser}
     className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
   >
     <option value="">-- Select a User --</option>
@@ -309,6 +314,7 @@
 //               value={ticketData.externalOrganization ?ticketData.externalOrganization.id: ''}
               value={ticketData.externalOrgId || ticketData.externalOrganization?.id || ''}
               onChange={handleChange}
+              disabled={isExternalUser}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">-- Select External Organization --</option>
@@ -321,19 +327,56 @@
 
         </div>
         {/* Show Remark History in Edit Mode */}
-        {isEditMode && ticketData.remarks && ticketData.remarks.length > 0 && (
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-800 mb-1">Remarks History</label>
-            <ul className="list-disc list-inside text-gray-700 space-y-1 bg-gray-100 rounded p-3">
-              {ticketData.remarks.map((r, index) => (
+{/*         {isEditMode && ticketData.remarks && ticketData.remarks.length > 0 && ( */}
+{/*           <div className="mt-4"> */}
+{/*             <label className="block text-sm font-medium text-gray-800 mb-1">Remarks History</label> */}
+{/*             <ul className="list-disc list-inside text-gray-700 space-y-1 bg-gray-100 rounded p-3"> */}
+{/*               {ticketData.remarks.map((r, index) => ( */}
 
-        <li key={index}>
-          <span className="font-semibold text-gray-900">{r.authorUsername}</span>: {r.remarkText}
-        </li>
-              ))}
-            </ul>
+{/*         <li key={index}> */}
+{/*           <span className="font-semibold text-gray-900">{r.authorUsername}</span>: {r.remarkText} */}
+{/*         </li> */}
+{/*               ))} */}
+{/*             </ul> */}
+{/*           </div> */}
+{/*         )} */}
+
+{isEditMode && ticketData.remarks && ticketData.remarks.length > 0 && (
+  <div className="mt-4">
+    <label className="block text-sm font-medium text-gray-800 mb-2">Remarks History</label>
+    <div className="flex flex-col gap-3 bg-gray-100 p-4 rounded shadow-inner max-h-96 overflow-y-auto">
+
+      {ticketData.remarks.map((r, index) => {
+        const isReply = r.reply; // backend-provided flag
+//         const isExternal = JSON.parse(localStorage.getItem('user'))?.external;
+        return (
+          <div
+            key={index}
+//             className={`flex ${isReply  ? 'justify-start' : 'justify-end'}`}
+            className={`flex ${isReply   ? 'justify-start' : 'justify-end'}`}
+          >
+            <div
+              className={`max-w-xs px-4 py-2 rounded-lg text-sm shadow ${
+                isReply
+                  ? 'bg-white text-gray-800'
+                  : 'bg-blue-600 text-white'
+              }`}
+            >
+              <div className="font-semibold mb-1">
+                {r.authorUsername}
+              </div>
+              <div>{r.remarkText}</div>
+              {/* Optional timestamp */}
+              {/* <div className="text-xs text-gray-400 text-right mt-1">{new Date(r.createdAt).toLocaleString()}</div> */}
+            </div>
           </div>
-        )}
+        );
+      })}
+
+    </div>
+  </div>
+)}
+
 
 
          {/* Add new remark - Only in edit mode */}
