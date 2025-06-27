@@ -262,18 +262,20 @@ useEffect(() => {
           <div>
             <label className="block text-sm font-medium text-gray-800 mb-1">Status</label>
             <select
-              name="status"
-              value={ticketData.status}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="Saved">Saved</option>
-                  <option value="Assigned">Assigned</option>
-                  <option value="Resolved">Resolved</option>
-                  <option value="Cancelled">Cancelled</option>
-                  <option value="Sent Back">Sent Back</option>
-                  <option value="On Hold">On Hold</option>
-            </select>
+  name="status"
+  value={ticketData.status}
+  onChange={handleChange}
+  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+>
+         {!isExternalUser &&<option value="Saved">Saved</option>}
+         {!isExternalUser && <option value="Assigned">Assigned</option>}
+            <option value="Resolved">Resolved</option>
+         {!isExternalUser && <option value="Cancelled">Cancelled</option>}
+            <option value="Sent Back">Sent Back</option>
+            <option value="On Hold">On Hold</option>
+            {isExternalUser && <option value="In Progress">In Progress</option>}
+</select>
+
           </div>
 
           {/* Assigned To */}
