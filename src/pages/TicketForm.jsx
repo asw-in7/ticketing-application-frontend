@@ -127,32 +127,22 @@ useEffect(() => {
 
     }, []);
 
-  const handleChange = (e) => {
-    setTicketData({ ...ticketData, [e.target.name]: e.target.value });
-  };
+      const handleChange = (e) => {
+        setTicketData({ ...ticketData, [e.target.name]: e.target.value });
+      };
 
-  const handleAddRemark = () => {
+        const handleSubmit = async (e) => {
+          e.preventDefault();
+          setSuccessMsg('');
+          setErrorMsg('');
 
-      if (remarkText.trim()) {
-        const newRemark = {
-          remarkText,
+          try {
+            let newRemarks = ticketData.remarks || [];
 
-        };
-        setTicketData(prev => ({
-          ...prev,
-          remarks: [...(prev.remarks || []), newRemark]
-        }));
-        setRemarkText('');
-      }
-    };
-
-    const handleSubmit = async (e) => {
-      e.preventDefault();
-      setSuccessMsg('');
-      setErrorMsg('');
-
-      try {
-        if (isEditMode) {
+            // Only append remarkText if not empty
+            if (isEditMode && remarkText.trim()) {
+              newRemarks = [...newRemarks, { remarkText: remarkText.trim() }];
+            }
 
             const payload = {
               id: ticketData.id,
@@ -163,10 +153,14 @@ useEffect(() => {
               createdAt: ticketData.createdAt,
               assignedTo: ticketData.assignedTo?.id || ticketData.assignedTo,
               externalOrgId: ticketData.externalOrgId,
-              remarks: ticketData.remarks || []
+              remarks: newRemarks
             };
 
-            await axiosInstance.post('/ticket/update', payload);
+            if (isEditMode) {
+              await axiosInstance.post('/ticket/update', payload);
+              setSuccessMsg('✅ Ticket updated successfully!');
+            setRemarkText('');
+            await fetchTicket();
           setSuccessMsg('✅ Ticket updated successfully!');
 
         } else {
@@ -191,6 +185,7 @@ useEffect(() => {
         const updatedTickets = [newTicket, ...existingTickets];
         localStorage.setItem('tickets', JSON.stringify(updatedTickets));
         setSuccessMsg('✅ Ticket updated successfully!');
+        setRemarkText('');
         await fetchTicket();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return
@@ -262,21 +257,21 @@ useEffect(() => {
           <div>
             <label className="block text-sm font-medium text-gray-800 mb-1">Status</label>
             <select
-  name="status"
-  value={ticketData.status}
-  onChange={handleChange}
-  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
->
-         {!isExternalUser &&<option value="Saved">Saved</option>}
-         {!isExternalUser && <option value="Assigned">Assigned</option>}
-            <option value="Resolved">Resolved</option>
-         {!isExternalUser && <option value="Cancelled">Cancelled</option>}
-            <option value="Sent Back">Sent Back</option>
-            <option value="On Hold">On Hold</option>
-            {isExternalUser && <option value="In Progress">In Progress</option>}
-</select>
+              name="status"
+              value={ticketData.status}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+                     {!isExternalUser &&<option value="SAVED">Saved</option>}
+                     {!isExternalUser && <option value="ASSIGNED">Assigned</option>}
+                        <option value="RESOLVED">Resolved</option>
+                     {!isExternalUser && <option value="CLOSED">Closed</option>}
+                        <option value="SENT_BACK">Sent Back</option>
+                        <option value="ON_HOLD">On Hold</option>
+                        {isExternalUser && <option value="IN_PROGRESS">In Progress</option>}
+            </select>
 
-          </div>
+                      </div>
 
           {/* Assigned To */}
           <label className="block text-sm font-medium text-gray-700">Assign To</label>
@@ -351,27 +346,20 @@ useEffect(() => {
  )}
 
 
+        {isEditMode && (
+          <div>
+            <label className="block text-sm font-medium text-gray-800 mb-1">Add Remark</label>
+            <textarea
+              name="remarkText"
+              value={remarkText}
+              onChange={(e) => setRemarkText(e.target.value)}
+              rows="3"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Type your remark here..."
+            />
+          </div>
+        )}
 
-         {/* Add new remark - Only in edit mode */}
-         {isEditMode && (
-           <div>
-             <label className="block text-sm font-medium">Add Remark</label>
-             <textarea
-               value={remarkText}
-               onChange={(e) => setRemarkText(e.target.value)}
-               rows="2"
-               className="w-full px-4 py-2 border rounded"
-               placeholder="Write a new remark..."
-             />
-             <button
-               type="button"
-               onClick={handleAddRemark}
-               className="mt-2 px-4 py-1 bg-green-600 text-white rounded hover:bg-green-700"
-             >
-               ➕ Add Remark
-             </button>
-           </div>
-         )}
 
 
           <button

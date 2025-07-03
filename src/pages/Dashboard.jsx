@@ -165,12 +165,12 @@ const Dashboard = () => {
                 className="w-full border border-blue-200 bg-white px-4 py-2 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
               >
                 <option value="">All Statuses</option>
-                <option value="Saved">Saved</option>
-                <option value="Assigned">Assigned</option>
-                <option value="Resolved">Resolved</option>
-                <option value="Cancelled">Cancelled</option>
-                <option value="Sent Back">Sent Back</option>
-                <option value="On Hold">On Hold</option> 
+                <option value="SAVED">Saved</option>
+                <option value="ASSIGNED">Assigned</option>
+                <option value="RESOLVED">Resolved</option>
+                <option value="CLOSED">Closed</option>
+                <option value="SENT_BACK">Sent Back</option>
+                <option value="ON_HOLD">On Hold</option>
               </select>
             </div>
 
