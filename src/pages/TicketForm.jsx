@@ -1,6 +1,7 @@
   import React, { useState, useEffect, useRef } from 'react';
   import { useLocation } from 'react-router-dom';
   import {axiosInstance} from '../axios'; // Your configured Axios
+  import TicketHistory from "../components/TicketHistory";
 
 
   const TicketForm = () => {
@@ -370,6 +371,11 @@ useEffect(() => {
           </button>
 
         </form>
+{/*         {isEditMode && <TicketHistory ticketId={ticketData?.id} />} */}
+{isEditMode && localStorage.getItem('roleRoleName') !== 'EXT_MEMBER' && (
+  <TicketHistory ticketId={ticketData?.id} />
+)}
+
       </div>
     );
   };
