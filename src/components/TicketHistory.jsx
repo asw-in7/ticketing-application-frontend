@@ -4,9 +4,7 @@ import axios from "../axiosConfig"; // your axios instance
 const TicketHistory = ({ ticketId }) => {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
-    const userRole = localStorage.getItem("roleRoleName");
-
-
+  const userRole = localStorage.getItem("roleRoleName");
 
   useEffect(() => {
     if (ticketId) {
@@ -23,7 +21,6 @@ const TicketHistory = ({ ticketId }) => {
     }
   }, [ticketId]);
 
-
   if (!ticketId) return <p className="text-gray-500">No ticket selected.</p>;
 
   return (
@@ -35,19 +32,41 @@ const TicketHistory = ({ ticketId }) => {
         <p className="text-sm text-gray-600">No changes logged for this ticket.</p>
       ) : (
         history.map((entry) => (
-          <div key={entry.id} className="p-4 shadow-md border border-gray-200 rounded-lg">
+          <div
+            key={entry.id}
+            className="p-4 shadow-md border border-gray-200 rounded-lg"
+          >
             <div className="text-sm text-gray-800">
-              <span className="font-medium">{entry.updatedBy}</span> changed{" "}
-              <span className="text-blue-600 font-semibold">{entry.fieldName}</span>
+              {entry.fieldName === "ticket" ? (
+                <>
+                  <span className="font-medium">{entry.updatedBy}</span>{" "}
+                  <span className="text-green-700 font-semibold">
+                    created this ticket
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="font-medium">{entry.updatedBy}</span> changed{" "}
+                  <span className="text-blue-600 font-semibold">
+                    {entry.fieldName}
+                  </span>
+                </>
+              )}
             </div>
-            <div className="text-sm text-gray-700 mt-1">
-              From:{" "}
-              <span className="text-red-500">
-                {entry.oldValue || "N/A"}
-              </span>{" "}
-              → To:{" "}
-              <span className="text-green-600">{entry.newValue || "N/A"}</span>
-            </div>
+
+            {entry.fieldName !== "ticket" && (
+              <div className="text-sm text-gray-700 mt-1">
+                From:{" "}
+                <span className="text-red-500">
+                  {entry.oldValue || "N/A"}
+                </span>{" "}
+                → To:{" "}
+                <span className="text-green-600">
+                  {entry.newValue || "N/A"}
+                </span>
+              </div>
+            )}
+
             <div className="text-xs text-gray-400 mt-1">
               {new Date(entry.updatedAt).toLocaleString()}
             </div>
@@ -59,4 +78,3 @@ const TicketHistory = ({ ticketId }) => {
 };
 
 export default TicketHistory;
-
