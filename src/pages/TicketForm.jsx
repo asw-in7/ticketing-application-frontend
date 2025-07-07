@@ -74,31 +74,42 @@ const TicketForm = () => {
     }
   }, [issueId]);
 
-  useEffect(() => {
-    if (!isEditMode) {
-      const now = new Date();
-      const day = String(now.getDate()).padStart(2, '0');
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const todayKey = now.toDateString();
+  // useEffect(() => {
+  //   if (!isEditMode) {
+  // //     setTicketData(prev => {
+  // //     if (!prev.issueCode) {
+  // //     const now = new Date();
+  // //     const day = String(now.getDate()).padStart(2, '0');
+  // //     const month = String(now.getMonth() + 1).padStart(2, '0');
+  // //     const todayKey = now.toDateString();
 
-      const counters = JSON.parse(localStorage.getItem('ticketCounters')) || {};
-      if (!counters[todayKey] || counters.lastDate !== todayKey) {
-        counters[todayKey] = 1;
-        counters.lastDate = todayKey;
-      } else {
-        counters[todayKey] += 1;
-      }
+  // //     const counters = JSON.parse(localStorage.getItem('ticketCounters')) || {};
+  // //     if (!counters[todayKey] || counters.lastDate !== todayKey) {
+  // //       counters[todayKey] = 1;
+  // //       counters.lastDate = todayKey;
+  // //     } else {
+  // //       counters[todayKey] += 1;
+  // //     }
 
-      localStorage.setItem('ticketCounters', JSON.stringify(counters));
-      const code = `${day}${month}/${String(counters[todayKey]).padStart(2, '0')}-KTU`;
+  // //     localStorage.setItem('ticketCounters', JSON.stringify(counters));
+  // //     const code = `${day}${month}/${String(counters[todayKey]).padStart(2, '0')}-KTU`;
 
-      setTicketData(prev => ({
-        ...prev,
-        issueCode: code,
-        externalOrgId: prev.externalOrganization?.id || ''
-      }));
-    }
-  }, [isEditMode]);
+  // //     setTicketData(prev => ({
+  // //       ...prev,
+  // //       issueCode: code,
+  // //       externalOrgId: prev.externalOrganization?.id || ''
+  // //     }));
+       
+  // //   }
+ 
+  // //    else {
+  // //       // user already typed something → keep it
+  // //       return prev;
+  // //     }
+  // //     });
+  // // }
+
+  // }, [isEditMode]);
 
   useEffect(() => {
     if (isEditMode && ticketData.remarks.length > 0 && remarksEndRef.current) {
@@ -166,7 +177,7 @@ const TicketForm = () => {
         <h2 className="text-3xl font-bold text-blue-700">
           {isEditMode ? '✏️ Edit Ticket' : '📝 Create a Ticket'}
         </h2>
-        {isEditMode && localStorage.getItem('roleRoleName') !== 'EXT_MEMBER' && (
+        {isEditMode && !isExternalUser && (
           <button
             onClick={() => {
               setShowHistory(prev => {
@@ -197,7 +208,8 @@ const TicketForm = () => {
             type="text"
             name="issueCode"
             value={ticketData.issueCode}
-            readOnly
+            onChange={handleChange}
+            disabled={isExternalUser}
             className="w-full border border-gray-300 bg-white text-black rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
 
             required
@@ -225,9 +237,9 @@ const TicketForm = () => {
           <select
             name="priority"
             value={ticketData.priority}
-            onChange={handleChange}
+            onChange={handleChange} className="w-full border border-gray-300 bg-white text-black rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             disabled={isExternalUser}
-            className="w-full border border-gray-300 bg-white text-black rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+           
 
           >
             <option value="Critical">🔴 Critical</option>

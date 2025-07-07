@@ -1,15 +1,26 @@
 import React, { useState } from 'react';
-import axios from '../axiosConfig'; // ⬅️ use our configured axios instance
+import axios from '../axiosConfig'; // ⬅️ your configured axios instance
+import ReCAPTCHA from 'react-google-recaptcha';
 
 const Login = () => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
+  const [captchaToken, setCaptchaToken] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!captchaToken) {
+      alert('Please complete the reCAPTCHA');
+      return;
+    }
+
     try {
-      const response = await axios.post('/auth/login', credentials); // '/auth/login' instead of full URL
+      // send credentials & captchaToken to backend
+      const response = await axios.post('/auth/login', { 
+        ...credentials, 
+            recaptchaToken: captchaToken 
+          });
       localStorage.setItem('token', response.data.token);
-      window.location.href = '/dashboard'; // or use React Router's `navigate` if available
+      window.location.href = '/dashboard'; // or use navigate
     } catch (error) {
       alert('Login failed. Please check your credentials.');
     }
@@ -39,8 +50,15 @@ const Login = () => {
           placeholder="Enter your password"
           value={credentials.password}
           onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
-          className="mb-6 w-full border border-blue-300 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg bg-white text-gray-900"
+          className="mb-4 w-full border border-blue-300 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg bg-white text-gray-900"
           required
+        />
+
+        {/* reCAPTCHA */}
+        <ReCAPTCHA
+          sitekey="6LfajXorAAAAALVC22IbJtizo9l1SchjIv8JWmbT"
+          onChange={(token) => setCaptchaToken(token)}
+          className="mb-6"
         />
 
         <button
