@@ -211,6 +211,7 @@ const TicketForm = () => {
             onChange={handleChange}
             disabled={isExternalUser}
             className="w-full border border-gray-300 bg-white text-black rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder=" Eg: Type Issue code in here (MMYY/0001)"
 
             required
           />
@@ -226,6 +227,7 @@ const TicketForm = () => {
             rows="4"
             disabled={isExternalUser}
             className="w-full border border-gray-300 bg-white text-black rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Type your description here..."
 
             required
           />

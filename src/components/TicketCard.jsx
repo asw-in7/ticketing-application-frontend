@@ -43,10 +43,10 @@ const TicketCard = ({ ticket, onClick }) => {
         📅 {ticket.createdAt ? new Date(ticket.createdAt).toLocaleDateString() : 'N/A'}
       </div>
 
-{/*        */}{/* Priority */}
-{/*             <div className="px-2 py-1 text-xs rounded bg-white text-gray-800 border border-gray-300 mr-4"> */}
-{/*               {ticket.priority} */}
-{/*             </div> */}
+{/* Priority */}
+            <div className="px-2 py-1 text-xs rounded bg-white text-gray-800 border border-gray-300 mr-4"> 
+              {ticket.priority}
+  </div>
 
       {/* Description */}
 {/*       <div className="text-sm text-gray-700 truncate flex-1"> */}
