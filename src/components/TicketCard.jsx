@@ -11,6 +11,18 @@ const TicketCard = ({ ticket, onClick }) => {
     ON_HOLD: 'bg-orange-300',
   };
 
+// Inside your component
+const priorityColors = {
+  LOW: 'bg-green-500',
+  MEDIUM: 'bg-yellow-500',
+  HIGH: 'bg-orange-500',
+  CRITICAL: 'bg-red-500',
+};
+
+
+  const priority = ticket.priority?.toUpperCase();
+
+
   return (
     <div
       onClick={onClick}
@@ -44,9 +56,13 @@ const TicketCard = ({ ticket, onClick }) => {
       </div>
 
 {/* Priority */}
-            <div className="px-2 py-1 text-xs rounded bg-white text-gray-800 border border-gray-300 mr-4"> 
-              {ticket.priority}
-  </div>
+ <div className="flex items-center mr-4">
+   <div
+     className={`w-3 h-3 rounded-full ${priorityColors[ticket.priority?.toUpperCase()] || 'bg-gray-400'}`}
+     title={ticket.priority}
+   />
+ </div>
+
 
       {/* Description */}
 {/*       <div className="text-sm text-gray-700 truncate flex-1"> */}
