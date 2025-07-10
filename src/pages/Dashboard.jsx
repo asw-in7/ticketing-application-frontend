@@ -24,12 +24,18 @@ const Dashboard = () => {
   const [inputSearchTerm, setInputSearchTerm] = useState('');
   const [inputSortKey, setInputSortKey] = useState('');
 
+  const [activeTab, setActiveTab] = useState("all"); // 'all' or 'mine'
+  const [myTickets, setMyTickets] = useState([]);
+
+
   useEffect(() => {
     const fetchTickets = async () => {
       try {
         const res = await axiosInstance.get('/ticket/list');
         setTickets(res.data);
         setFilteredTickets(res.data);
+        const myRes = await axiosInstance.get('/ticket/my-tickets?page=0&size=100');
+         setMyTickets(myRes.data.content);
       } catch (err) {
         console.error('Failed to fetch tickets:', err);
       }
@@ -206,6 +212,22 @@ const Dashboard = () => {
           </div>
         </div>
 
+        <div className="flex space-x-4 mb-4">
+          <button
+            onClick={() => setActiveTab("all")}
+            className={`px-4 py-2 rounded-lg ${activeTab === "all" ? "bg-blue-600 text-white" : "bg-gray-200 text-black"}`}
+          >
+            All Tickets
+          </button>
+          <button
+            onClick={() => setActiveTab("mine")}
+            className={`px-4 py-2 rounded-lg ${activeTab === "mine" ? "bg-blue-600 text-white" : "bg-gray-200 text-black"}`}
+          >
+            My Tickets
+          </button>
+        </div>
+
+
         {/* Tickets List */}
         {filteredTickets.length === 0 ? (
           <div className="bg-blue-100 text-center p-6 rounded-lg text-blue-700">
@@ -213,13 +235,23 @@ const Dashboard = () => {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            {filteredTickets.map(ticket => (
-              <TicketCard
-                key={ticket.id || ticket._id}
-                ticket={ticket}
-                onClick={() => navigate(`/ticket-form?issueId=${ticket.id || ticket._id}`)}
-              />
-            ))}
+{/*             {filteredTickets.map(ticket => ( */}
+{/*               <TicketCard */}
+{/*                 key={ticket.id || ticket._id} */}
+{/*                 ticket={ticket} */}
+{/*                 onClick={() => navigate(`/ticket-form?issueId=${ticket.id || ticket._id}`)} */}
+{/*               /> */}
+{/*             ))} */}
+
+
+                {(activeTab === "all" ? filteredTickets : myTickets).map(ticket => (
+                  <TicketCard
+                    key={ticket.id || ticket._id}
+                    ticket={ticket}
+                    onClick={() => navigate(`/ticket-form?issueId=${ticket.id || ticket._id}`)}
+                  />
+                ))}
+
           </div>
         )}
       </div>
