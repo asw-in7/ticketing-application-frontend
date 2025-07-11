@@ -10,7 +10,7 @@ import { axiosInstance } from '../axios';
 const Dashboard = () => {
   const navigate = useNavigate();
   const [tickets, setTickets] = useState([]);
-  const [filteredTickets, setFilteredTickets] = useState([]);
+  const [allTickets, setAllTickets] = useState([]);
 
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
@@ -29,6 +29,7 @@ const Dashboard = () => {
   const [page, setPage] = useState(0);  // backend pages start from 0
   const [totalPages, setTotalPages] = useState(0);
   const size = 10; // page size, match backend default
+  
 
 
 
@@ -38,7 +39,7 @@ const Dashboard = () => {
       if (activeTab === 'all') {
         const res = await axiosInstance.get(`/ticket/page?page=${page}&size=${size}`);
         setTickets(res.data.content);
-        setFilteredTickets(res.data.content);
+        setAllTickets(res.data.content);
         setTotalPages(res.data.totalPages);
       } else if (activeTab === 'mine') {
         const res = await axiosInstance.get(`/ticket/my-tickets?page=${page}&size=${size}`);
@@ -52,18 +53,18 @@ const Dashboard = () => {
     fetchTickets();
   }, [page, activeTab]);
 
-  const applyFilters = () => {
-    let updated = [...tickets];
+  // const applyFilters = () => {
+  //   let updated = [...tickets];
 
-    if (inputFromDate && inputToDate) {
-      const from = new Date(inputFromDate);
-      const to = new Date(inputToDate);
-      to.setHours(23, 59, 59, 999);
-      updated = updated.filter(ticket => {
-        const date = new Date(ticket.createdAt);
-        return date >= from && date <= to;
-      });
-    }
+  //   if (inputFromDate && inputToDate) {
+  //     const from = new Date(inputFromDate);
+  //     const to = new Date(inputToDate);
+  //     to.setHours(23, 59, 59, 999);
+  //     updated = updated.filter(ticket => {
+  //       const date = new Date(ticket.createdAt);
+  //       return date >= from && date <= to;
+  //     });
+  //   }
 
     if (inputStatusFilter) {
       updated = updated.filter(ticket => ticket.status === inputStatusFilter);
@@ -88,28 +89,32 @@ const Dashboard = () => {
     setStatusFilter(inputStatusFilter);
     setSearchTerm(inputSearchTerm);
     setSortKey(inputSortKey);
-    setFilteredTickets(updated);
+    setAllTickets(updated);
   };
 
-  const clearFilters = () => {
-    setInputFromDate('');
-    setInputToDate('');
-    setInputStatusFilter('');
-    setInputSearchTerm('');
-    setInputSortKey('');
+  // const clearFilters = () => {
+  //   setInputFromDate('');
+  //   setInputToDate('');
+  //   setInputStatusFilter('');
+  //   setInputSearchTerm('');
+  //   setInputSortKey('');
 
-    setFromDate('');
-    setToDate('');
-    setStatusFilter('');
-    setSearchTerm('');
-    setSortKey('');
+  //   setFromDate('');
+  //   setToDate('');
+  //   setStatusFilter('');
+  //   setSearchTerm('');
+  //   setSortKey('');
 
-    setFilteredTickets(tickets);
-  };
+  //   setAllTickets(tickets);
+  // };
 
-  const handleExport = () => {
+  const handleExport = async () => {
+  try {
+    const res = await axiosInstance.get('/ticket/page?page=0&size=10000');
+    const allTickets = res.data.content;
+
     const headers = ['Issue Code', 'Description', 'Priority', 'Assigned To', 'Status', 'Created At'];
-    const rows = filteredTickets.map(ticket => [
+    const rows = allTickets.map(ticket => [
       ticket.issueCode,
       ticket.description,
       ticket.priority,
@@ -126,7 +131,11 @@ const Dashboard = () => {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-  };
+  } catch (err) {
+    console.error('Failed to export tickets:', err);
+  }
+};
+
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -240,7 +249,7 @@ const Dashboard = () => {
 
 
         {/* Tickets List */}
-        {filteredTickets.length === 0 ? (
+        {allTickets.length === 0 ? (
           <div className="bg-blue-100 text-center p-6 rounded-lg text-blue-700">
             No tickets found matching your filters.
           </div>
@@ -255,7 +264,7 @@ const Dashboard = () => {
 {/*             ))} */}
 
 
-                {(activeTab === "all" ? filteredTickets : myTickets).map(ticket => (
+                {(activeTab === "all" ? allTickets : myTickets).map(ticket => (
                   <TicketCard
                     key={ticket.id || ticket._id}
                     ticket={ticket}
@@ -289,6 +298,6 @@ const Dashboard = () => {
       </div>
     </div>
   );
-};
+
 
 export default Dashboard;
