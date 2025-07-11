@@ -26,22 +26,31 @@ const Dashboard = () => {
 
   const [activeTab, setActiveTab] = useState("all"); // 'all' or 'mine'
   const [myTickets, setMyTickets] = useState([]);
+  const [page, setPage] = useState(0);  // backend pages start from 0
+  const [totalPages, setTotalPages] = useState(0);
+  const size = 10; // page size, match backend default
+
 
 
   useEffect(() => {
     const fetchTickets = async () => {
-      try {
-        const res = await axiosInstance.get('/ticket/list');
-        setTickets(res.data);
-        setFilteredTickets(res.data);
-        const myRes = await axiosInstance.get('/ticket/my-tickets?page=0&size=100');
-         setMyTickets(myRes.data.content);
-      } catch (err) {
-        console.error('Failed to fetch tickets:', err);
+       try {
+      if (activeTab === 'all') {
+        const res = await axiosInstance.get(`/ticket/page?page=${page}&size=${size}`);
+        setTickets(res.data.content);
+        setFilteredTickets(res.data.content);
+        setTotalPages(res.data.totalPages);
+      } else if (activeTab === 'mine') {
+        const res = await axiosInstance.get(`/ticket/my-tickets?page=${page}&size=${size}`);
+        setMyTickets(res.data.content);
+        setTotalPages(res.data.totalPages);
       }
+    } catch (err) {
+      console.error('Failed to fetch tickets:', err);
+    }
     };
     fetchTickets();
-  }, []);
+  }, [page, activeTab]);
 
   const applyFilters = () => {
     let updated = [...tickets];
@@ -214,13 +223,15 @@ const Dashboard = () => {
 
         <div className="flex space-x-4 mb-4">
           <button
-            onClick={() => setActiveTab("all")}
+            onClick={() => { setActiveTab("all"); setPage(0); }}
+
             className={`px-4 py-2 rounded-lg ${activeTab === "all" ? "bg-blue-600 text-white" : "bg-gray-200 text-black"}`}
           >
             All Tickets
           </button>
           <button
-            onClick={() => setActiveTab("mine")}
+            onClick={() => { setActiveTab("mine"); setPage(0); }}
+
             className={`px-4 py-2 rounded-lg ${activeTab === "mine" ? "bg-blue-600 text-white" : "bg-gray-200 text-black"}`}
           >
             My Tickets
@@ -253,7 +264,28 @@ const Dashboard = () => {
                 ))}
 
           </div>
+          
         )}
+        <div className="flex justify-center items-center gap-4 mt-4">
+  <button
+    disabled={page === 0}
+    onClick={() => setPage(prev => prev - 1)}
+    className="px-3 py-1 bg-gray-300 rounded disabled:opacity-50"
+  >
+    Previous
+  </button>
+
+  <span>Page {page + 1} of {totalPages}</span>
+
+  <button
+    disabled={page >= totalPages - 1}
+    onClick={() => setPage(prev => prev + 1)}
+    className="px-3 py-1 bg-gray-300 rounded disabled:opacity-50"
+  >
+    Next
+  </button>
+</div>
+
       </div>
     </div>
   );
