@@ -33,14 +33,39 @@ const Dashboard = () => {
 
 
 
-  useEffect(() => {
-    const fetchTickets = async () => {
-       try {
+ useEffect(() => {
+  const fetchTickets = async () => {
+    try {
       if (activeTab === 'all') {
-        const res = await axiosInstance.get(`/ticket/page?page=${page}&size=${size}`);
-        setTickets(res.data.content);
-        setAllTickets(res.data.content);
-        setTotalPages(res.data.totalPages);
+        const params = new URLSearchParams();
+        params.append('page', page);
+        params.append('size', size);
+        if (statusFilter) params.append('status', statusFilter);
+        if (fromDate) params.append('fromDate', `${fromDate}T00:00:00`);
+        if (toDate) params.append('toDate', `${toDate}T23:59:59`);
+        if (searchTerm) params.append('search', searchTerm);
+        params.append('sortBy', sortKey === 'priority' ? 'priority' : 'createdAt');
+        params.append('isAsc', true);
+
+        // Fetch both all tickets and my tickets
+        const [allRes, mineRes] = await Promise.all([
+          axiosInstance.get(`/ticket/page?${params.toString()}`),
+          axiosInstance.get(`/ticket/my-tickets?page=0&size=1000`)
+        ]);
+
+        const allFromBackend = allRes.data.content;
+        const mine = mineRes.data.content;
+
+        // Merge and deduplicate
+        const merged = [...allFromBackend, ...mine].filter(
+          (ticket, index, self) =>
+            index === self.findIndex(t => t.id === ticket.id)
+        );
+
+        setTickets(merged);
+        setAllTickets(merged);
+        setMyTickets(mine);
+        setTotalPages(allRes.data.totalPages); // Keep totalPages from all
       } else if (activeTab === 'mine') {
         const res = await axiosInstance.get(`/ticket/my-tickets?page=${page}&size=${size}`);
         setMyTickets(res.data.content);
@@ -49,66 +74,40 @@ const Dashboard = () => {
     } catch (err) {
       console.error('Failed to fetch tickets:', err);
     }
-    };
-    fetchTickets();
-  }, [page, activeTab]);
-
-  // const applyFilters = () => {
-  //   let updated = [...tickets];
-
-  //   if (inputFromDate && inputToDate) {
-  //     const from = new Date(inputFromDate);
-  //     const to = new Date(inputToDate);
-  //     to.setHours(23, 59, 59, 999);
-  //     updated = updated.filter(ticket => {
-  //       const date = new Date(ticket.createdAt);
-  //       return date >= from && date <= to;
-  //     });
-  //   }
-
-    if (inputStatusFilter) {
-      updated = updated.filter(ticket => ticket.status === inputStatusFilter);
-    }
-
-    if (inputSearchTerm) {
-      updated = updated.filter(ticket =>
-        ticket.issueCode?.toLowerCase().includes(inputSearchTerm.toLowerCase()) ||
-        ticket.description?.toLowerCase().includes(inputSearchTerm.toLowerCase())
-      );
-    }
-
-    if (inputSortKey === 'priority') {
-      const priorityMap = { Critical: 1, High: 2, Medium: 3, Low: 4 };
-      updated.sort((a, b) => priorityMap[a.priority] - priorityMap[b.priority]);
-    } else if (inputSortKey === 'date') {
-      updated.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    }
-
-    setFromDate(inputFromDate);
-    setToDate(inputToDate);
-    setStatusFilter(inputStatusFilter);
-    setSearchTerm(inputSearchTerm);
-    setSortKey(inputSortKey);
-    setAllTickets(updated);
   };
 
-  // const clearFilters = () => {
-  //   setInputFromDate('');
-  //   setInputToDate('');
-  //   setInputStatusFilter('');
-  //   setInputSearchTerm('');
-  //   setInputSortKey('');
+  fetchTickets();
+}, [page, activeTab, statusFilter, fromDate, toDate, searchTerm, sortKey]);
 
-  //   setFromDate('');
-  //   setToDate('');
-  //   setStatusFilter('');
-  //   setSearchTerm('');
-  //   setSortKey('');
 
-  //   setAllTickets(tickets);
-  // };
+  const applyFilters = () => {
+  setFromDate(inputFromDate);
+  setToDate(inputToDate);
+  setStatusFilter(inputStatusFilter);
+  setSearchTerm(inputSearchTerm);
+  setSortKey(inputSortKey);
+  setPage(0); // reset to first page on filter change
+};
 
-  const handleExport = async () => {
+
+
+  const clearFilters = () => {
+    setInputFromDate('');
+    setInputToDate('');
+    setInputStatusFilter('');
+    setInputSearchTerm('');
+    setInputSortKey('');
+
+    setFromDate('');
+    setToDate('');
+    setStatusFilter('');
+    setSearchTerm('');
+    setSortKey('');
+
+    setAllTickets(tickets);
+  };
+
+      const handleExport = async () => {
   try {
     const res = await axiosInstance.get('/ticket/page?page=0&size=10000');
     const allTickets = res.data.content;
@@ -134,7 +133,13 @@ const Dashboard = () => {
   } catch (err) {
     console.error('Failed to export tickets:', err);
   }
-};
+
+  };
+  
+
+
+
+  
 
 
   return (
@@ -297,7 +302,8 @@ const Dashboard = () => {
 
       </div>
     </div>
+    
   );
-
+};
 
 export default Dashboard;
