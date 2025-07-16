@@ -43,8 +43,17 @@ useEffect(() => {
       if (fromDate) params.append('fromDate', `${fromDate}T00:00:00`);
       if (toDate) params.append('toDate', `${toDate}T23:59:59`);
       if (searchTerm) params.append('search', searchTerm);
-      params.append('sortBy', sortKey === 'priority' ? 'priority' : 'createdAt');
-      params.append('isAsc', true);
+      if (sortKey === 'priority') {
+        params.append('sortBy', 'priority');
+        params.append('isAsc', true); // ASC by priority
+      } else if (sortKey === 'date') {
+        params.append('sortBy', 'createdAt');
+        params.append('isAsc', true); // ASC by date
+      } else {
+        params.append('sortBy', 'createdAt');
+        params.append('isAsc', false); // default => DESC
+      }
+
 
         if (activeTab === 'mine') {
             params.append('onlyMine', true);
