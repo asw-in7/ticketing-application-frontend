@@ -33,51 +33,43 @@ const Dashboard = () => {
 
 
 
- useEffect(() => {
+useEffect(() => {
   const fetchTickets = async () => {
     try {
+      const params = new URLSearchParams();
+      params.append('page', page);
+      params.append('size', size);
+      if (statusFilter) params.append('status', statusFilter);
+      if (fromDate) params.append('fromDate', `${fromDate}T00:00:00`);
+      if (toDate) params.append('toDate', `${toDate}T23:59:59`);
+      if (searchTerm) params.append('search', searchTerm);
+      params.append('sortBy', sortKey === 'priority' ? 'priority' : 'createdAt');
+      params.append('isAsc', true);
+
+        if (activeTab === 'mine') {
+            params.append('onlyMine', true);
+          }
+
+      const res = await axiosInstance.get(`/ticket/page?${params.toString()}`);
+      const fetchedTickets = res.data.content;
+      setTotalPages(res.data.totalPages);
+
       if (activeTab === 'all') {
-        const params = new URLSearchParams();
-        params.append('page', page);
-        params.append('size', size);
-        if (statusFilter) params.append('status', statusFilter);
-        if (fromDate) params.append('fromDate', `${fromDate}T00:00:00`);
-        if (toDate) params.append('toDate', `${toDate}T23:59:59`);
-        if (searchTerm) params.append('search', searchTerm);
-        params.append('sortBy', sortKey === 'priority' ? 'priority' : 'createdAt');
-        params.append('isAsc', true);
+        setAllTickets(fetchedTickets);
+      } else {
+        // Filter only tickets created by current user
 
-        // Fetch both all tickets and my tickets
-        const [allRes, mineRes] = await Promise.all([
-          axiosInstance.get(`/ticket/page?${params.toString()}`),
-          axiosInstance.get(`/ticket/my-tickets?page=0&size=1000`)
-        ]);
+        setMyTickets(fetchedTickets);
 
-        const allFromBackend = allRes.data.content;
-        const mine = mineRes.data.content;
-
-        // Merge and deduplicate
-        const merged = [...allFromBackend, ...mine].filter(
-          (ticket, index, self) =>
-            index === self.findIndex(t => t.id === ticket.id)
-        );
-
-        setTickets(merged);
-        setAllTickets(merged);
-        setMyTickets(mine);
-        setTotalPages(allRes.data.totalPages); // Keep totalPages from all
-      } else if (activeTab === 'mine') {
-        const res = await axiosInstance.get(`/ticket/my-tickets?page=${page}&size=${size}`);
-        setMyTickets(res.data.content);
-        setTotalPages(res.data.totalPages);
       }
     } catch (err) {
-      console.error('Failed to fetch tickets:', err);
+      console.error('❌ Failed to fetch tickets:', err);
     }
   };
 
   fetchTickets();
 }, [page, activeTab, statusFilter, fromDate, toDate, searchTerm, sortKey]);
+
 
 
   const applyFilters = () => {
