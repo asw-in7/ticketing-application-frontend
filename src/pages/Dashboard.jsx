@@ -109,33 +109,43 @@ useEffect(() => {
   };
 
       const handleExport = async () => {
-  try {
-    const res = await axiosInstance.get('/ticket/page?page=0&size=10000');
-    const allTickets = res.data.content;
+        try {
+          const params = new URLSearchParams();
+          if (statusFilter) params.append('status', statusFilter);
+          if (fromDate) params.append('fromDate', `${fromDate}T00:00:00`);
+          if (toDate) params.append('toDate', `${toDate}T23:59:59`);
+          if (searchTerm) params.append('search', searchTerm);
+          if (activeTab === 'mine') params.append('onlyMine', true);
 
-    const headers = ['Issue Code', 'Description', 'Priority', 'Assigned To', 'Status', 'Created At'];
-    const rows = allTickets.map(ticket => [
-      ticket.issueCode,
-      ticket.description,
-      ticket.priority,
-      ticket.assignedTo?.fname || 'Unassigned',
-      ticket.status || 'N/A',
-      new Date(ticket.createdAt).toLocaleString()
-    ]);
-    const csv = [headers, ...rows].map(row => row.map(val => `"${val}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'tickets.csv';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  } catch (err) {
-    console.error('Failed to export tickets:', err);
-  }
 
-  };
+          if (sortKey === 'priority') {
+                params.append('sortBy', 'priority');
+                params.append('isAsc', true);
+              } else if (sortKey === 'date') {
+                params.append('sortBy', 'createdAt');
+                params.append('isAsc', true); // You could toggle this if you want descending instead
+              } else {
+                params.append('sortBy', 'createdAt');
+                params.append('isAsc', false); // Default sort
+              }
+
+          const response = await axiosInstance.get(`/ticket/export?${params.toString()}`, {
+            responseType: 'blob', // important for binary files like Excel
+          });
+
+          const url = window.URL.createObjectURL(new Blob([response.data]));
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', 'tickets.xlsx'); // Excel file name
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (err) {
+          console.error("❌ Failed to export Excel:", err);
+          alert("Export failed");
+        }
+      };
+
   
 
 
@@ -156,8 +166,8 @@ useEffect(() => {
             className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             <FiDownload className="mr-2" />
-            Export CSV
-          </button>
+            Export Excel
+</button>
         </div>
 
         {/* Filters */}
