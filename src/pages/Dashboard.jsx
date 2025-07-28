@@ -108,6 +108,44 @@ useEffect(() => {
     setAllTickets(tickets);
   };
 
+
+//   const handleToggleStar = async (ticketId) => {
+//     try {
+//       axiosInstance.patch(`/ticket/toggle-star?issueId=${ticketId}`);
+//       const updateStar = (tickets) =>
+//         tickets.map(ticket =>
+//           ticket.id === ticketId ? { ...ticket, starred: !ticket.starred } : ticket
+//         );
+//
+//       if (activeTab === "mine") {
+//         setMyTickets(prev => updateStar(prev));
+//       } else {
+//         setAllTickets(prev => updateStar(prev));
+//       }
+//     } catch (err) {
+//       console.error("❌ Failed to toggle star:", err);
+//     }
+//   };
+const handleToggleStar = async (issueId) => {
+  if (!issueId || isNaN(issueId)) {
+    console.error('❌ Invalid issueId passed to toggle star:', issueId);
+    return;
+  }
+
+  try {
+    await axiosInstance.patch(`/ticket/toggle-star?issueId=${issueId}`);
+    setTickets((prev) =>
+      prev.map((t) =>
+        t.id === issueId ? { ...t, starred: !t.starred } : t
+      )
+    );
+  } catch (error) {
+    console.error('❌ Failed to toggle star', error);
+  }
+};
+
+
+
       const handleExport = async () => {
         try {
           const params = new URLSearchParams();
@@ -246,6 +284,9 @@ useEffect(() => {
           </div>
         </div>
 
+
+
+
         <div className="flex space-x-4 mb-4">
           <button
             onClick={() => { setActiveTab("all"); setPage(0); }}
@@ -285,7 +326,9 @@ useEffect(() => {
                     key={ticket.id || ticket._id}
                     ticket={ticket}
                     onClick={() => navigate(`/ticket-form?issueId=${ticket.id || ticket._id}`)}
+                     onToggleStar={handleToggleStar}
                   />
+
                 ))}
 
           </div>
