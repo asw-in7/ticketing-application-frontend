@@ -60,7 +60,9 @@ const TicketForm = () => {
         try {
           const res = await axiosInstance.get(`/ticket/get?issueId=${issueId}`);
           if (res.data) {
-            setTicketData(res.data);
+            setTicketData({
+                ...res.data,
+                remarks: res.data.remarks || [] });
             setIsEditMode(true);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
@@ -112,10 +114,10 @@ const TicketForm = () => {
   // }, [isEditMode]);
 
   useEffect(() => {
-    if (isEditMode && ticketData.remarks.length > 0 && remarksEndRef.current) {
+    if (isEditMode && Array.isArray(ticketData.remarks) && ticketData.remarks.length > 0 && remarksEndRef.current) {
       remarksEndRef.current.scrollTop = remarksEndRef.current.scrollHeight;
     }
-  }, [ticketData.remarks.length, isEditMode]);
+  }, [ticketData.remarks, isEditMode]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -312,7 +314,7 @@ const TicketForm = () => {
         </div>
 
         {/* Remarks History */}
-        {isEditMode && ticketData.remarks.length > 0 && (
+        {isEditMode && Array.isArray(ticketData.remarks) && ticketData.remarks.length > 0 && (
           <div>
             <label className="block text-sm font-medium mb-2">Remarks</label>
             <div
