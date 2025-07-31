@@ -269,7 +269,9 @@ const TicketForm = () => {
             {!isExternalUser && <option value="CLOSED">Closed</option>}
             <option value="SENT_BACK">Sent Back</option>
             <option value="ON_HOLD">On Hold</option>
+            {!isExternalUser && <option value="WAITING_FOR_APPROVAL">Waiting for Approval</option>}
             {isExternalUser && <option value="IN_PROGRESS">In Progress</option>}
+
           </select>
         </div>
 
