@@ -43,7 +43,7 @@ const TicketCard = ({ ticket, onClick, onToggleStar }) => {
 
       {/* Issue Code */}
       <div className="min-w-[120px] font-bold text-blue-800 truncate mr-4">
-         {ticket.issueCode}
+        📜 {ticket.issueCode}
       </div>
 
       {/* Status */}

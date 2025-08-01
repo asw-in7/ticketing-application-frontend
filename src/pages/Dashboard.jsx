@@ -108,41 +108,6 @@ useEffect(() => {
     setAllTickets(tickets);
   };
 
-
-//   const handleToggleStar = async (ticketId) => {
-//     try {
-//       axiosInstance.patch(`/ticket/toggle-star?issueId=${ticketId}`);
-//       const updateStar = (tickets) =>
-//         tickets.map(ticket =>
-//           ticket.id === ticketId ? { ...ticket, starred: !ticket.starred } : ticket
-//         );
-//
-//       if (activeTab === "mine") {
-//         setMyTickets(prev => updateStar(prev));
-//       } else {
-//         setAllTickets(prev => updateStar(prev));
-//       }
-//     } catch (err) {
-//       console.error("❌ Failed to toggle star:", err);
-//     }
-//   };
-// const handleToggleStar = async (issueId) => {
-//   if (!issueId || isNaN(issueId)) {
-//     console.error('❌ Invalid issueId passed to toggle star:', issueId);
-//     return;
-//   }
-//
-//   try {
-//     await axiosInstance.patch(`/ticket/toggle-star?issueId=${issueId}`);
-//     setTickets((prev) =>
-//       prev.map((t) =>
-//         t.id === issueId ? { ...t, starred: !t.starred } : t
-//       )
-//     );
-//   } catch (error) {
-//     console.error('❌ Failed to toggle star', error);
-//   }
-// };
 const handleToggleStar = async (issueId) => {
   if (!issueId || isNaN(issueId)) {
     console.error('❌ Invalid issueId passed to toggle star:', issueId);
@@ -207,13 +172,6 @@ const handleToggleStar = async (issueId) => {
           alert("Export failed");
         }
       };
-
-  
-
-
-
-  
-
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
