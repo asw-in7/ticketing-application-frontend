@@ -10,6 +10,9 @@ import FeatureType from './components/Security/FeatureType';
 import Feature from './components/Security/Feature';
 import RolePage from './components/Security/RolePage';
 import EditRolePage from './components/Security/EditRole';
+import ManageUsers from './components/ManageUsers'; // ✅ added
+import ManageExternalOrganization from './components/ManageExternalOrganization';
+import ProtectedRoute from './components/ProtectedRoute';
 
 const App = () => {
   const isLoggedIn = !!localStorage.getItem('token');
@@ -30,11 +33,38 @@ const App = () => {
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/ticket-form" element={<TicketForm />} />
+{/*                 <Route path="/create-ticket" element={<TicketForm />} /> */}
+{/*                 <Route path="/manage-users" element={<ManageUsers />} />  */}{/* ✅ added */}
+{/*                 <Route path="/external-orgs" element={<ManageExternalOrganization />} /> */}
+                <Route
+                  path="/create-ticket"
+                  element={
+                    <ProtectedRoute allowedRoles={['APP_ADMIN', 'TEAM_LEAD','APPLICANT']}>
+                      <TicketForm />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/manage-users"
+                  element={
+                    <ProtectedRoute allowedRoles={['APP_ADMIN','TEAM_LEAD']}>
+                      <ManageUsers />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/external-orgs"
+                  element={
+                    <ProtectedRoute allowedRoles={['APP_ADMIN','TEAM_LEAD']}>
+                      <ManageExternalOrganization />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="/" element={<Navigate to="/dashboard" />} />
                 <Route path="/feature-type/view" element={<FeatureType />} />
                 <Route path="/feature/view" element={<Feature />} />
                 <Route path="/role/view" element={<RolePage />} />
-                
+
                 <Route path="/roles/edit/:roleId" element={<EditRolePage />} />
               </Routes>
             </main>

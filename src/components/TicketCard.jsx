@@ -1,51 +1,83 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { FaStar, FaRegStar } from 'react-icons/fa';
 
-const TicketCard = ({ ticket, onStatusUpdate, onClick }) => {
-  const [status, setStatus] = useState(ticket.status);
-
-  const handleStatusChange = (e) => {
-    const newStatus = e.target.value;
-    setStatus(newStatus);
-    onStatusUpdate(ticket.issueCode, newStatus);
+const TicketCard = ({ ticket, onClick, onToggleStar }) => {
+  const statusBackgrounds = {
+    SAVED: 'bg-gray-500',
+    ASSIGNED: 'bg-blue-300',
+    IN_PROGRESS: 'bg-yellow-300',
+    RESOLVED: 'bg-green-300',
+    CLOSED: 'bg-white-200',
+    SENT_BACK: 'bg-red-300',
+    ON_HOLD: 'bg-orange-300',
   };
+
+  const priorityColors = {
+    LOW: 'bg-green-500',
+    MEDIUM: 'bg-yellow-500',
+    HIGH: 'bg-orange-500',
+    CRITICAL: 'bg-red-500',
+  };
+
+  const priority = ticket.priority?.toUpperCase();
 
   return (
     <div
       onClick={onClick}
-      className="bg-white shadow-md rounded p-4 border border-gray-200 cursor-pointer hover:shadow-lg transition-shadow"
+      className={`w-full flex flex-wrap md:flex-nowrap items-center justify-between px-4 py-3 rounded-lg shadow-sm border border-gray-300 hover:shadow-md transition cursor-pointer overflow-hidden ${statusBackgrounds[ticket.status] || 'bg-white'}`}
     >
-      <h3 className="text-lg font-bold text-blue-600 mb-2">{ticket.issueCode}</h3>
-      <p className="text-sm text-gray-600 mb-1">📅 {new Date(ticket.createdAt).toLocaleDateString()}</p>
-      <p className="text-gray-700 mb-2">{ticket.description}</p>
 
-      {/* Stop click propagation for dropdown to prevent triggering onClick */}
-      <select
-        value={status}
-        onChange={handleStatusChange}
-        onClick={(e) => e.stopPropagation()}
-        className="mb-2 w-full px-3 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-      >
-        <option value="Open">Open</option>
-        <option value="Assigned">Assigned</option>
-        <option value="Resolved">Resolved</option>
-        <option value="Closed">Closed</option>
-      </select>
+    {/* Star Button */}
+          <div className="ml-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation(); // Prevent card click
+                onToggleStar(ticket.id);
+              }}
+              title={ticket.starred ? 'Unstar Ticket' : 'Star Ticket'}
+              className="text-yellow-500 hover:text-yellow-600"
+            >
+              {ticket.starred ? <FaStar /> : <FaRegStar />}
+            </button>
+          </div>
 
-      <span
-        className={`text-sm px-2 py-1 rounded-full bg-opacity-20 ${
-          ticket.priority === 'Critical'
-            ? 'text-red-800 bg-red-300'
-            : ticket.priority === 'High'
-            ? 'text-orange-700 bg-orange-300'
-            : ticket.priority === 'Medium'
-            ? 'text-yellow-700 bg-yellow-300'
-            : 'text-green-700 bg-green-300'
-        }`}
-      >
-        {ticket.priority} Priority
-      </span>
+      {/* Issue Code */}
+      <div className="min-w-[120px] font-bold text-blue-800 truncate mr-4">
+        📜 {ticket.issueCode}
+      </div>
+
+      {/* Status */}
+      <div className="text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full text-white bg-blue-700 mr-2">
+        {ticket.status}
+      </div>
+
+      {/* Assigned To */}
+      <div className="text-sm text-gray-800 truncate min-w-[120px] mr-4">
+        👤 {ticket.assignedTo?.fname || 'Unassigned'}
+      </div>
+
+      {/* External Org */}
+      <div className="text-sm text-gray-800 truncate min-w-[160px] mr-4">
+        🏢 {ticket.externalOrganization?.extName || 'N/A'}
+      </div>
+
+      {/* Created Date */}
+      <div className="text-xs text-gray-600 min-w-[90px] mr-4">
+        📅 {ticket.createdAt ? new Date(ticket.createdAt).toLocaleDateString() : 'N/A'}
+      </div>
+
+      {/* Priority */}
+      <div className="flex items-center mr-4">
+        <div
+          className={`w-3 h-3 rounded-full ${priorityColors[priority] || 'bg-gray-400'}`}
+          title={ticket.priority}
+        />
+      </div>
+
+
     </div>
   );
 };
 
 export default TicketCard;
+
