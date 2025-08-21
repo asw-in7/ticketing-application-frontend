@@ -2,7 +2,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 
 const axiosInstance = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: 'http://61.0.248.78/ticketing/api',
   timeout: 10000,
   withCredentials: true, // Ensure cookies are sent with requests
   // headers: {
