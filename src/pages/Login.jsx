@@ -20,7 +20,7 @@ const Login = () => {
             recaptchaToken: captchaToken 
           });
       localStorage.setItem('token', response.data.token);
-      window.location.href = '/dashboard'; // or use navigate
+      window.location.href = '/ticketing/dashboard'; // or use navigate
     } catch (error) {
       alert('Login failed. Please check your credentials.');
     }
