@@ -18,7 +18,7 @@ const App = () => {
   const isLoggedIn = !!localStorage.getItem('token');
 
   return (
-    <Router>
+    <Router basename="/ticketing">
       {!isLoggedIn ? (
         <Routes>
           <Route path="/login" element={<Login />} />
