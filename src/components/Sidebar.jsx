@@ -41,7 +41,7 @@ const Sidebar = () => {
         {!isExternalUser && (
           <>
             <NavLink to="/ticket-form" className={linkClasses}>
-                      ➕ Create Ticket
+                      ➕ Create
                     </NavLink>
 
             <NavLink to="/manage-users" className={linkClasses}>

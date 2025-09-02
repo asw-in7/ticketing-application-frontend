@@ -6,6 +6,12 @@ import { FiUser } from 'react-icons/fi';
 const Header = () => {
   const [userDetails, setUserDetails] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    oldPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -30,6 +36,39 @@ const Header = () => {
       fetchUserDetails();
     }
   }, []);
+
+  const handleLogout = () => {
+    localStorage.clear();
+    window.location.href = '/login';
+  };
+
+  const handlePasswordChange = async () => {
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      alert('Passwords do not match');
+      return;
+    }
+
+    try {
+      const response = await axiosInstance.put('/users/change-password', {
+        oldPassword: passwordData.oldPassword,
+        newPassword: passwordData.newPassword,
+      });
+      alert('Password changed successfully');
+      setShowChangePassword(false); // Hide the change password form
+    } catch (error) {
+      console.error('Error changing password:', error);
+      alert('Failed to change password');
+    }
+  };
+
+
+  const handlePasswordChangeInput = (e) => {
+    const { name, value } = e.target;
+    setPasswordData((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
+  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -67,9 +106,50 @@ const Header = () => {
             <p className="font-bold"><span className="font-semibold">Username:</span> {userDetails.fname}</p>
             <p className="font-bold"><span className="font-semibold">Role:</span> {userDetails.roleRoleName}</p>
             <p className="font-bold"><span className="font-semibold">Email:</span> {userDetails.email ?? userDetails.username}</p>
-{/*             {userDetails.external && ( */}
-{/*               <p><span className="font-semibold">External Org:</span> {userDetails.externalOrganizationName ?? 'N/A'}</p> */}
-{/*             )} */}
+
+            {/* Change Password Section */}
+            <button
+              onClick={() => setShowChangePassword(!showChangePassword)}
+              className="mt-3 w-full bg-blue-600 text-white py-1 rounded hover:bg-blue-700"
+            >
+              Change Password
+            </button>
+
+            {showChangePassword && (
+              <div className="mt-3">
+                <input
+                  type="password"
+                  name="oldPassword"
+                  value={passwordData.oldPassword}
+                  onChange={handlePasswordChangeInput}
+                  placeholder="Old Password"
+                  className="w-full p-2 mb-2 border rounded"
+                />
+                <input
+                  type="password"
+                  name="newPassword"
+                  value={passwordData.newPassword}
+                  onChange={handlePasswordChangeInput}
+                  placeholder="New Password"
+                  className="w-full p-2 mb-2 border rounded"
+                />
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  value={passwordData.confirmPassword}
+                  onChange={handlePasswordChangeInput}
+                  placeholder="Confirm New Password"
+                  className="w-full p-2 mb-2 border rounded"
+                />
+                <button
+                  onClick={handlePasswordChange}
+                  className="w-full bg-blue-600 text-white py-1 rounded hover:bg-blue-700"
+                >
+                  Submit
+                </button>
+              </div>
+            )}
+
             <button
               onClick={handleLogout}
               className="mt-3 w-full bg-blue-600 text-white py-1 rounded hover:bg-blue-700"
@@ -84,6 +164,3 @@ const Header = () => {
 };
 
 export default Header;
-
-
-

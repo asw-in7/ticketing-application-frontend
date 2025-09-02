@@ -31,6 +31,10 @@ const TicketForm = () => {
   const historyRef = useRef(null);
   const isExternalUser = localStorage.getItem('isExternalUser') === 'true';
 
+  const [formType, setFormType] = useState('TICKET');
+
+
+
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -61,8 +65,12 @@ const TicketForm = () => {
           const res = await axiosInstance.get(`/ticket/get?issueId=${issueId}`);
           if (res.data) {
             setTicketData({
-                ...res.data,
-                remarks: res.data.remarks || [] });
+  ...res.data,
+  remarks: res.data.remarks || [],
+  formType: res.data.formType || 'Ticket'
+});
+setFormType(res.data.formType || 'Ticket'); // Keep the state in sync
+
             setIsEditMode(true);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
@@ -133,18 +141,19 @@ const TicketForm = () => {
       const remarks = isEditMode && remarkText.trim()
         ? [...ticketData.remarks, { remarkText: remarkText.trim() }]
         : ticketData.remarks;
+const payload = {
+  id: ticketData.id,
+  issueCode: ticketData.issueCode,
+  description: ticketData.description,
+  priority: ticketData.priority,
+  status: ticketData.status,
+  createdAt: ticketData.createdAt,
+  assignedTo: ticketData.assignedTo?.id || ticketData.assignedTo,
+  externalOrgId: ticketData.externalOrgId,
+  remarks,
+  formType: formType || 'TICKET',  // Default value if null
+};
 
-      const payload = {
-        id: ticketData.id,
-        issueCode: ticketData.issueCode,
-        description: ticketData.description,
-        priority: ticketData.priority,
-        status: ticketData.status,
-        createdAt: ticketData.createdAt,
-        assignedTo: ticketData.assignedTo?.id || ticketData.assignedTo,
-        externalOrgId: ticketData.externalOrgId,
-        remarks
-      };
 
       if (isEditMode) {
         await axiosInstance.post('/ticket/update', payload);
@@ -177,7 +186,7 @@ const TicketForm = () => {
     <div className="max-w-3xl mx-auto p-8 bg-white text-gray-900 rounded-lg shadow-lg mt-10">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-3xl font-bold text-blue-700">
-          {isEditMode ? '✏️ Edit Ticket' : '📝 Create a Ticket'}
+          {isEditMode ? '✏️ Edit Ticket' : '📝 Create a Form'}
         </h2>
         {isEditMode && !isExternalUser && (
           <button
@@ -202,7 +211,24 @@ const TicketForm = () => {
       {successMsg && <p className="text-green-600 mb-4">{successMsg}</p>}
       {errorMsg && <p className="text-red-600 mb-4">{errorMsg}</p>}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">{/* Form Type */}
+<div>
+  <label className="block text-sm font-medium">Form Type</label>
+  
+  <select
+  name="formType"
+  value={formType}
+  onChange={(e) => setFormType(e.target.value)}
+  className="w-full border border-gray-300 bg-white text-black rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+>
+  <option value="TICKET">🎫 Ticket</option>
+  <option value="FEATURE">✨ Feature</option>
+</select>
+
+</div>
+
+
+
         {/* Issue Code */}
         <div>
           <label className="block text-sm font-medium">Issue Code</label>
