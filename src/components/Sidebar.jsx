@@ -51,7 +51,12 @@ const Sidebar = () => {
             <NavLink to="/external-orgs" className={linkClasses}>
               🏢 Manage External Organization
             </NavLink>
+            <NavLink to="/records" className={linkClasses}>
+  📂 Records
+</NavLink>
+
           </>
+          
         )}
       </nav>
     </aside>

@@ -39,7 +39,7 @@ const Header = () => {
 
   const handleLogout = () => {
     localStorage.clear();
-    window.location.href = '/login';
+    window.location.href = '/ticketing/login';
   };
 
   const handlePasswordChange = async () => {
@@ -81,10 +81,10 @@ const Header = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.clear();
-    window.location.href = '/ticketing/login';
-  };
+  // const handleLogout = () => {
+  //   localStorage.clear();
+  //   window.location.href = '/ticketing/login';
+  // };
 
   return (
     <header className="bg-blue-600 text-white px-6 py-4 shadow-md flex justify-between items-center w-full relative">

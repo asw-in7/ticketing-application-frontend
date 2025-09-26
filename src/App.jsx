@@ -13,6 +13,11 @@ import EditRolePage from './components/Security/EditRole';
 import ManageUsers from './components/ManageUsers'; // ✅ added
 import ManageExternalOrganization from './components/ManageExternalOrganization';
 import ProtectedRoute from './components/ProtectedRoute';
+// import RecordForm from './pages/RecordForm.jsx';
+import RecordPage from "./pages/RecordPage";
+
+// Inside <Routes>
+
 
 const App = () => {
   const isLoggedIn = !!localStorage.getItem('token');
@@ -64,6 +69,9 @@ const App = () => {
                 <Route path="/feature-type/view" element={<FeatureType />} />
                 <Route path="/feature/view" element={<Feature />} />
                 <Route path="/role/view" element={<RolePage />} />
+                {/* <Route path="/records" element={<RecordForm />} /> */}
+                 <Route path="/records" element={<RecordPage />} />
+                
 
                 <Route path="/roles/edit/:roleId" element={<EditRolePage />} />
               </Routes>

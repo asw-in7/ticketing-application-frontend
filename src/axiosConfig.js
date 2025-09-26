@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const instance = axios.create({
-  baseURL: 'http://61.0.248.78/ticketing/api',
+  baseURL: 'http://localhost:8080/api',
   withCredentials: true, // or the URL where your backend is running
 });
 
